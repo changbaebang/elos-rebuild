@@ -1,0 +1,11 @@
+{
+  "name": "elos-rebuild",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "bun test",
+    "dev": "bun run scripts/dev.ts",
+    "build": "bun build web/main.ts --outdir web/dist --target browser",
+    "elos": "bun run src/cli.ts"
+  }
+}

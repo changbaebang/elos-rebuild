@@ -1,0 +1,17 @@
+A := STACK()
+A : FUNC_DEF
+   NAME : SUM
+   PARAMETER : NUMBER : N1 , NUMBER : N2
+   RETURN : NUMBER
+
+   SUM := N1 + N2
+   RETURN SUM
+END
+
+N1 := 4
+
+N2 := 6
+
+B := A -> SUM( N1 , N2 )
+
+PRINT B
