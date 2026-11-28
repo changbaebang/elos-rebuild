@@ -12,7 +12,6 @@ ELOS source → tokens → AST → IR → JavaScript, with every stage visible i
 - 플레이그라운드: 준비 중 (GitHub Pages)
 - 설계: [docs/DESIGN.md](docs/DESIGN.md)
 - 사람이 내린 결정과 따르지 않은 AI 제안: [docs/DECISIONS.md](docs/DECISIONS.md)
-- 사람이 읽고 자기 말로 적은 곳: [docs/READING.md](docs/READING.md)
 - 원래 문법표: [docs/original/grammar-table.csv](docs/original/grammar-table.csv)
 
 ## 실행

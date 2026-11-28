@@ -222,7 +222,7 @@ tests/
   golden.test.ts  폴더를 돌며 단계별 출력을 비교
   errors.test.ts  잘못된 입력과 기대 오류 메시지
 docs/
-  DESIGN.md, DECISIONS.md, READING.md, original/
+  DESIGN.md, DECISIONS.md, original/
 ```
 
 의존 방향: `lexer → parser → lower → codegen`. 앞 단계는 뒤 단계를 import하지 않는다.
@@ -240,7 +240,6 @@ docs/
 chat-client-blueprint와 같은 방식이다.
 
 - 10절의 결정은 사람이 내리고 `docs/DECISIONS.md`에 남긴다.
-- 단계가 끝날 때마다 에이전트가 `docs/READING.md`에 읽을 곳(파일:줄)을 적고, 사람이 읽고 자기 말로 한 줄 적는다.
 - 따르지 않은 AI 제안을 `docs/DECISIONS.md` 끝 표에 남긴다.
 
 ## 10. 결정 필요
@@ -257,7 +256,7 @@ chat-client-blueprint와 같은 방식이다.
 | 4 | lowering, IR, `ir.json` 골든 | 선언/재할당, 위치 오류가 테스트로 잡힘 |
 | 5 | 코드 생성, 런타임, 실행 결과 골든 | 원래 예제가 `10`을 출력 |
 | 6 | CLI, 플레이그라운드(12절), README | 브라우저에서 단계별 화면과 한 걸음씩 실행이 보임 |
-| 7 | READING.md 채우기, 결정 기록 정리 | 사람이 읽은 곳과 자기 말이 남음 |
+| 7 | 결정 기록 정리 | 결정과 따르지 않은 제안이 DECISIONS.md에 남음 |
 
 ## 12. 화면: 컴파일과 실행을 눈으로 보기
 
