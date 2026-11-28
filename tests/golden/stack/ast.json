@@ -1,0 +1,233 @@
+{
+  "kind": "Program",
+  "body": [
+    {
+      "kind": "Assign",
+      "target": {
+        "kind": "Ident",
+        "name": "N",
+        "span": "1:1 0-1"
+      },
+      "value": {
+        "kind": "Num",
+        "value": 5,
+        "span": "1:6 5-6"
+      },
+      "span": "1:1 0-6"
+    },
+    {
+      "kind": "Assign",
+      "target": {
+        "kind": "Ident",
+        "name": "BOX",
+        "span": "2:1 7-10"
+      },
+      "value": {
+        "kind": "StackNew",
+        "arg": {
+          "kind": "Ident",
+          "name": "N",
+          "span": "2:14 20-21"
+        },
+        "span": "2:8 14-22"
+      },
+      "span": "2:1 7-22"
+    },
+    {
+      "kind": "FuncDef",
+      "target": {
+        "kind": "Ident",
+        "name": "BOX",
+        "span": "4:1 24-27"
+      },
+      "method": "GET",
+      "params": [
+        {
+          "type": "NUMBER",
+          "name": "UNUSED",
+          "span": "6:16 68-83"
+        }
+      ],
+      "returnType": "NUMBER",
+      "body": [
+        {
+          "kind": "Assign",
+          "target": {
+            "kind": "Ident",
+            "name": "VALUE",
+            "span": "8:4 106-111"
+          },
+          "value": {
+            "kind": "Top",
+            "span": "8:13 115-118"
+          },
+          "span": "8:4 106-118"
+        },
+        {
+          "kind": "Return",
+          "value": {
+            "kind": "Ident",
+            "name": "VALUE",
+            "span": "9:11 129-134"
+          },
+          "span": "9:4 122-134"
+        }
+      ],
+      "span": "4:1 24-138"
+    },
+    {
+      "kind": "FuncDef",
+      "target": {
+        "kind": "Ident",
+        "name": "BOX",
+        "span": "12:1 140-143"
+      },
+      "method": "TIMES",
+      "params": [
+        {
+          "type": "NUMBER",
+          "name": "K",
+          "span": "14:16 186-196"
+        }
+      ],
+      "returnType": "NUMBER",
+      "body": [
+        {
+          "kind": "Assign",
+          "target": {
+            "kind": "Ident",
+            "name": "VALUE",
+            "span": "16:4 219-224"
+          },
+          "value": {
+            "kind": "SelfCall",
+            "method": "GET",
+            "args": [],
+            "span": "16:13 228-241"
+          },
+          "span": "16:4 219-241"
+        },
+        {
+          "kind": "Assign",
+          "target": {
+            "kind": "Ident",
+            "name": "RESULT",
+            "span": "17:4 245-251"
+          },
+          "value": {
+            "kind": "Binary",
+            "op": "*",
+            "left": {
+              "kind": "Ident",
+              "name": "VALUE",
+              "span": "17:14 255-260"
+            },
+            "right": {
+              "kind": "Ident",
+              "name": "K",
+              "span": "17:22 263-264"
+            },
+            "span": "17:14 255-264"
+          },
+          "span": "17:4 245-264"
+        },
+        {
+          "kind": "Return",
+          "value": {
+            "kind": "Ident",
+            "name": "RESULT",
+            "span": "18:11 275-281"
+          },
+          "span": "18:4 268-281"
+        }
+      ],
+      "span": "12:1 140-285"
+    },
+    {
+      "kind": "Assign",
+      "target": {
+        "kind": "Ident",
+        "name": "TWO",
+        "span": "21:1 287-290"
+      },
+      "value": {
+        "kind": "Num",
+        "value": 2,
+        "span": "21:8 294-295"
+      },
+      "span": "21:1 287-295"
+    },
+    {
+      "kind": "Assign",
+      "target": {
+        "kind": "Ident",
+        "name": "ANSWER",
+        "span": "22:1 296-302"
+      },
+      "value": {
+        "kind": "MethodCall",
+        "target": {
+          "kind": "Ident",
+          "name": "BOX",
+          "span": "22:11 306-309"
+        },
+        "method": "TIMES",
+        "args": [
+          {
+            "kind": "Ident",
+            "name": "TWO",
+            "span": "22:24 319-322"
+          }
+        ],
+        "span": "22:11 306-323"
+      },
+      "span": "22:1 296-323"
+    },
+    {
+      "kind": "Print",
+      "value": {
+        "kind": "Ident",
+        "name": "ANSWER",
+        "span": "23:7 330-336"
+      },
+      "span": "23:1 324-336"
+    },
+    {
+      "kind": "Assign",
+      "target": {
+        "kind": "Ident",
+        "name": "OUTER",
+        "span": "25:1 338-343"
+      },
+      "value": {
+        "kind": "StackNew",
+        "arg": {
+          "kind": "Ident",
+          "name": "BOX",
+          "span": "25:16 353-356"
+        },
+        "span": "25:10 347-357"
+      },
+      "span": "25:1 338-357"
+    },
+    {
+      "kind": "Print",
+      "value": {
+        "kind": "Ident",
+        "name": "BOX",
+        "span": "26:7 364-367"
+      },
+      "span": "26:1 358-367"
+    },
+    {
+      "kind": "Print",
+      "value": {
+        "kind": "Ident",
+        "name": "OUTER",
+        "span": "27:7 374-379"
+      },
+      "span": "27:1 368-379"
+    }
+  ],
+  "span": "1:1 0-380"
+}

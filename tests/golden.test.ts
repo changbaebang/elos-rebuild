@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { formatTokens, lex } from "../src/lexer.ts";
 import { formatAst, parse } from "../src/parser.ts";
 import { formatIr, lower } from "../src/lower.ts";
+import { generate } from "../src/codegen.ts";
 import type { IrStmt } from "../src/ir.ts";
 
 const goldenRoot = join(import.meta.dir, "golden");
@@ -80,10 +81,73 @@ describe("golden examples", () => {
       expectNested(lower(parse(lex(readInput()))));
     });
 
-    // Turn each todo into a real comparison as the stage lands (DESIGN.md section 8).
-    test.todo(`${name}: out.js`);
-    test.todo(`${name}: stdout`);
+    test(`${name}: out.js`, () => {
+      expectGolden(join(goldenRoot, name, "out.js"), compileJs(readInput()).js);
+    });
+
+    test(`${name}: stdout`, () => {
+      expectGolden(join(goldenRoot, name, "stdout.txt"), run(readInput()).map((line) => `${line}\n`).join(""));
+    });
+
+    test(`${name}: the line map points from generated lines to source lines`, () => {
+      const source = readInput();
+      const { js, lineMap } = compileJs(source);
+      expect(lineMap.length).toBeGreaterThan(0);
+      for (const { jsLine, elosLine } of lineMap) {
+        expect(js.split("\n")[jsLine - 1]?.trim()).toBeTruthy();
+        expect(source.split("\n")[elosLine - 1]?.trim()).toBeTruthy();
+      }
+    });
   }
+});
+
+const compileJs = (source: string) => generate(lower(parse(lex(source))), false);
+
+/** Runs a program and returns the lines it printed, by standing in for `console`. */
+function run(source: string): string[] {
+  const printed: string[] = [];
+  new Function("console", compileJs(source).js)({ log: (line: string) => printed.push(line) });
+  return printed;
+}
+
+describe("generated code", () => {
+  test("each mapped line holds the translation of its source line", () => {
+    const source = "X := 1\nIF : X = 1\n   PRINT X\nELSEIF : X = 2\n   BREAK_ME := 2\nEND\n";
+    const { js, lineMap } = compileJs(source);
+    const lines = js.split("\n");
+    expect(lineMap.map(({ jsLine, elosLine }) => `${elosLine}: ${lines[jsLine - 1]!.trim()}`)).toEqual([
+      "1: var X = 1;",
+      "2: if (X === 1) {",
+      "3: __elos.print(X);",
+      "4: } else if (X === 2) {",
+      "5: var BREAK_ME = 2;",
+    ]);
+  });
+
+  test("parentheses are kept only where the order of calculation needs them", () => {
+    const source =
+      "A := 1\nX := (A + 2) * 3 - (4 - 5) + (6 * 7)\n" +
+      "IF : ((A = 1) AND (A <> 2)) OR (A > 0)\n   PRINT X\nEND\n";
+    const { js } = compileJs(source);
+    expect(js).toContain("var X = (A + 2) * 3 - (4 - 5) + 6 * 7;");
+    expect(js).toContain("if (((A === 1) && (A !== 2)) || (A > 0)) {");
+  });
+
+  test("a stack prints the way it was built", () => {
+    expect(run("A := STACK()\nB := STACK(A)\nN := 4\nC := STACK(N)\nPRINT A\nPRINT B\nPRINT C\n")).toEqual([
+      "STACK()",
+      "STACK(STACK())",
+      "STACK(4)",
+    ]);
+  });
+
+  test("names the runtime uses are free for variables and methods", () => {
+    const source =
+      "console := 1\nString := 2\nA := STACK(console)\n" +
+      "A : FUNC_DEF\n NAME : items\n PARAMETER : NUMBER : N\n RETURN : NUMBER\n X := TOP\n RETURN X\nEND\n" +
+      "R := A -> items(String)\nPRINT R\n";
+    expect(run(source)).toEqual(["1"]);
+  });
 });
 
 /** Lists `Declare x` and `Assign x` in source order, with method bodies in brackets. */

@@ -3,6 +3,7 @@ import { ElosError } from "../src/errors.ts";
 import { lex } from "../src/lexer.ts";
 import { parse } from "../src/parser.ts";
 import { lower } from "../src/lower.ts";
+import { generate } from "../src/codegen.ts";
 
 const method = (param: string, body: string) =>
   `A : FUNC_DEF\n   NAME : F\n   PARAMETER : NUMBER : ${param}\n   RETURN : NUMBER\n${body}END\n`;
@@ -41,6 +42,12 @@ for (const [name, source, message] of lowerErrors) {
     expect((caught as ElosError).message).toBe(message);
   });
 }
+
+test("TOP of an empty stack stops the run and says where", () => {
+  const source = `A := STACK()\n${method("N", "   X := TOP\n   RETURN X\n")}B := A -> F(A)\n`;
+  const { js } = generate(lower(parse(lex(source))), false);
+  expect(() => new Function(js)()).toThrow("6:9 run: expected a value on the stack, found an empty stack");
+});
 
 test("a method name may be a JavaScript reserved word", () => {
   expect(() => lower(parse(lex("A -> new(X)\n")))).not.toThrow();

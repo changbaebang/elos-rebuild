@@ -1,0 +1,3 @@
+10
+STACK(5)
+STACK(STACK(5))
