@@ -1,0 +1,61 @@
+,k,i,c,""")""",Ω,X,ε,,,a,:=,,A,Statement
+d a K,,,D,,,,,,,b,:,,B,Single stmt
+d a E,,,D,,,,,,,c,New Line,,C,Compound stmt
+d a L,,,D,,,,,,,d,Identifier,,D,Assign stmt
+d a e,,,,,,D,,,,e,String,,E,Object exp
+"""PRINT"" d",,,,,,F,,,,f,Compare,,F,Print stmt
+"""RETURN"" d",,,,,,G,,,,g,Logic,,G,Return stmt
+"d ""("" d",,,,,,W,,,,h,Sign,,H,If stmt
+"d ""(""",,,,W,,,,,,i,"(+,-)",,I,While stmt
+"W "","" d",,,,,,W,,,,j,"break,continue",,K,Simple exp
+"d ""->"" W "")""",,,,,,E,,,,k,"(*,/)",,L,Stack assign
+"""STACK"" ""("" d "")""",,,,,,L,,,,l,number,,M,Parameter
+"""STACK"" ""("" "")""",,,,,,L,,,,α,start if,,N,Term
+d a S,,,,,,U,,,,β,else if,,O,Factor
+"d a ""TOP""",,,,,,V,,,,γ,else,,P,Compound exp
+"""SELF"" ""->"" W "")""",,,,,,S,,,,Ω,end,,Q,Obj Function Def
+S,,,,,,R,,,,,,,S,Obj self stmt
+V,,,,,,R,,,,,,,R,Obj Function stmt
+U,,,,,,R,,,,,,,V,Obj reserve stmt
+T1 T2,,,,,,T2,,,,,,,U,Obj self assign
+R c T2,,,,,,T2,,,,,,,W,func call
+R c T1,,,,,,T2,,,,,,,T1,Statement in block
+R c,,,,,T2,,,,,,,,T2,Statement in function
+T2 T1,,,,,,T2,,,,,,,H1,START IF block
+A T1,,,,,,T1,,,,,,,H2,ELSE IF block
+K f K,,,,,,P,,,,,,,H3,ELSE block
+"""("" P "")"" g ""("" P "")""",,,,,,P,,,,,,,Q1,START FUNC DEF
+"""WHILE"" b P c T1 Ω",,,,,,I,,,,,,,Q2,NAME
+I,,,,,,C,,,,,,,Q3,PARAMETER
+γ c T1,,,,,,H3,,,,,,,Q4,RETURN
+β b P c T1 H2,,,,,,H2,,,,,,,,
+β b P c T1,,,,,,H2,,,,,,,,
+α b P c T1,,,,,,H1,,,,,,,,
+H1 Ω,,,,,,H,,,,,,,,
+H1 H2 Ω,,,,,,H,,,,,,,,
+H1 H2 H3 Ω,,,,,,H,,,,,,,,
+H,,,,,,C,,,,,,,,
+"d b ""FUNC_DEF"" ",,,,,,Q1,,,,,,,,
+"""NAME"" b d ",,,,,,Q2,,,,,,,,
+"""PARAMETER"" b n b d ",,,,,,Q3,,,,,,,,
+"Q3 "","" n b d",,,,,,Q3,,,,,,,,
+"""RETURN"" b n ",,,,,,Q4,,,,,,,,
+Q1 c Q2 c Q3 c Q4 c T1 Ω,,,,,,Q,,,,,,,,
+Q1 c Q2 c Q3 c Q4 c T2 Ω,,,,,,Q,,,,,,,,
+Q,,,,,,C,,,,,,,,
+K i N,,,,,,K,,,,,,,,
+N,,,,,,K,,,,,,,,
+N k O,,,,,,N,,,,,,,,
+O,,,,,,N,,,,,,,,
+d,N,K,O,O,,,,,,,,,,
+l,N,K,O,O,,,,,,,,,,
+"""("" K "")""",,,,,,O,,,,,,,,
+D c,,,,,,B,,,,,,,,
+E c,,,,,,B,,,,,,,,
+F c,,,,,,B,,,,,,,,
+G c,,,,,,B,,,,,,,,
+j c,,,,,,B,,,,,,,,
+B,,,,,,A,,,,,,,,
+C,,,,,,A,,,,,,,,
+A,,,,,T1,,S0,,,,,,,
+A S,,,,,,,S0,,,,,,,
