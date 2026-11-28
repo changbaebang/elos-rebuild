@@ -2,7 +2,6 @@ import type { IrExpr, IrProgram, IrStmt } from "./ir.ts";
 import type { LineMapEntry } from "./compile.ts";
 import type { Span } from "./span.ts";
 import { runtimeSource } from "./runtime.ts";
-import { NotImplementedError } from "./errors.ts";
 
 export type CodegenOutput = { js: string; lineMap: LineMapEntry[] };
 
@@ -22,14 +21,29 @@ const OPERATORS: Record<string, { js: string; precedence: number }> = {
   "/": { js: "/", precedence: 6 },
 };
 
+/** The names a block declares in its own scope: IF and WHILE share it, a method does not. */
+function declaredNames(body: IrStmt[]): string[] {
+  return body.flatMap((stmt) => {
+    switch (stmt.kind) {
+      case "Declare":
+        return [stmt.name];
+      case "If":
+        return [...stmt.branches.flatMap((branch) => declaredNames(branch.body)), ...declaredNames(stmt.otherwise ?? [])];
+      case "Loop":
+        return declaredNames(stmt.body);
+      default:
+        return [];
+    }
+  });
+}
+
 /**
  * Prints IR as JavaScript: the runtime, then the program inside a function so that
- * its variables cannot shadow what the runtime uses (D-31).
+ * its variables cannot shadow what the runtime uses (D-31). With trace on, every
+ * statement is preceded by __elos.step(line, scope).
  */
 export function generate(ir: IrProgram, trace: boolean): CodegenOutput {
-  if (trace) throw new NotImplementedError("generate with trace");
-
-  const lines = ['"use strict";', ...runtimeSource().split("\n"), "", "(function () {"];
+  const lines = ['"use strict";', ...runtimeSource(trace).split("\n"), "", "(function () {"];
   const lineMap: LineMapEntry[] = [];
 
   /** Adds one output line. With a span, records which ELOS line it translates. */
@@ -38,11 +52,20 @@ export function generate(ir: IrProgram, trace: boolean): CodegenOutput {
     if (span) lineMap.push({ jsLine: lines.length, elosLine: span.line });
   }
 
-  function block(body: IrStmt[], depth: number): void {
-    for (const stmt of body) statement(stmt, depth);
+  /** `names` are the variables of the surrounding scope, for the step records. */
+  function block(body: IrStmt[], depth: number, names: string[]): void {
+    for (const stmt of body) {
+      if (trace) step(depth, String(stmt.span.line), names);
+      statement(stmt, depth, names);
+    }
   }
 
-  function statement(stmt: IrStmt, depth: number): void {
+  function step(depth: number, line: string, names: string[]): void {
+    const scope = names.length > 0 ? `{ ${names.join(", ")} }` : "{}";
+    write(depth, `__elos.step(${line}, ${scope});`);
+  }
+
+  function statement(stmt: IrStmt, depth: number, names: string[]): void {
     const { span } = stmt;
     switch (stmt.kind) {
       case "Declare":
@@ -59,29 +82,43 @@ export function generate(ir: IrProgram, trace: boolean): CodegenOutput {
         return write(depth, `${stmt.to};`, span);
       case "Loop":
         write(depth, `while (${expression(stmt.cond)}) {`, span);
-        block(stmt.body, depth + 1);
+        block(stmt.body, depth + 1, names);
         return write(depth, "}");
       case "If":
         stmt.branches.forEach((branch, index) => {
           const opening = index === 0 ? "if" : "} else if";
           write(depth, `${opening} (${expression(branch.cond)}) {`, branch.span);
-          block(branch.body, depth + 1);
+          block(branch.body, depth + 1, names);
         });
         if (stmt.otherwise) {
           write(depth, "} else {");
-          block(stmt.otherwise, depth + 1);
+          block(stmt.otherwise, depth + 1, names);
         }
         return write(depth, "}");
       case "DefineMethod": {
-        const params = stmt.params.map((param) => param.name).join(", ");
-        write(depth, `${stmt.target}.${stmt.name} = function (${params}) {`, span);
-        block(stmt.body, depth + 1);
+        const params = stmt.params.map((param) => param.name);
+        const inner = [...params, ...declaredNames(stmt.body)];
+        write(depth, `${stmt.target}.${stmt.name} = function (${params.join(", ")}) {`, span);
+        if (trace) {
+          // finally, so that RETURN and errors also leave the frame.
+          write(depth + 1, `__elos.enter(${JSON.stringify(`${stmt.target}.${stmt.name}`)});`);
+          write(depth + 1, "try {");
+          block(stmt.body, depth + 2, inner);
+          write(depth + 1, "} finally {");
+          write(depth + 2, "__elos.leave();");
+          write(depth + 1, "}");
+        } else {
+          block(stmt.body, depth + 1, inner);
+        }
         return write(depth, "};");
       }
     }
   }
 
-  block(ir.body, 1);
+  const names = declaredNames(ir.body);
+  block(ir.body, 1, names);
+  // One more record, so that the effect of the last statement can be seen.
+  if (trace) step(1, "null", names);
   lines.push("})();");
   return { js: `${lines.join("\n")}\n`, lineMap };
 }

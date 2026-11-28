@@ -1,6 +1,8 @@
 import { describe, expect, test } from "bun:test";
-import { readdirSync, existsSync, readFileSync, writeFileSync } from "node:fs";
+import { readdirSync, existsSync, readFileSync, writeFileSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { compile, run as runTraced } from "../src/compile.ts";
 import { formatTokens, lex } from "../src/lexer.ts";
 import { formatAst, parse } from "../src/parser.ts";
 import { formatIr, lower } from "../src/lower.ts";
@@ -193,5 +195,154 @@ describe("lowering scopes", () => {
       "[Declare X, Assign P, Assign X]",
       "Assign X",
     ]);
+  });
+});
+
+describe("compile", () => {
+  test("fills every stage of a correct program", () => {
+    const result = compile("X := 1\nPRINT X\n");
+    expect(result.error).toBeNull();
+    expect([result.tokens, result.ast, result.ir, result.js].every((stage) => stage !== null)).toBe(true);
+    expect(result.lineMap.map((entry) => entry.elosLine)).toEqual([1, 2]);
+  });
+
+  test.each([
+    ["lex", "X := @\n", []],
+    ["parse", "PRINT 3\n", ["tokens"]],
+    ["lower", "BREAK\n", ["tokens", "ast"]],
+  ] as const)("keeps the stages before a %s error", (stage, source, filled) => {
+    const result = compile(source);
+    expect(result.error?.stage).toBe(stage);
+    expect((["tokens", "ast", "ir", "js"] as const).filter((key) => result[key] !== null)).toEqual([...filled]);
+  });
+});
+
+/** Compiles with tracing on and runs the result, as the playground does. */
+const traced = (source: string) => runTraced(compile(source, { trace: true }).js!);
+
+describe("step by step", () => {
+  const sum = () => readFileSync(join(goldenRoot, "sum", "input.elos"), "utf8");
+
+  for (const name of cases) {
+    test(`${name}: tracing prints the same output and ends after the last statement`, () => {
+      const result = traced(readFileSync(join(goldenRoot, name, "input.elos"), "utf8"));
+      expect(result.error).toBeNull();
+      expect(result.output.map((line) => `${line}\n`).join("")).toBe(
+        readFileSync(join(goldenRoot, name, "stdout.txt"), "utf8"),
+      );
+      expect(result.steps.at(-1)?.line).toBeNull();
+      expect(result.steps.at(-1)?.printed).toBe(result.output.length);
+    });
+  }
+
+  test("records one step before each statement, in the order they run", () => {
+    expect(traced(sum()).steps.map((step) => step.line)).toEqual([1, 2, 11, 13, 15, 7, 8, 17, null]);
+  });
+
+  test("stacks one frame per call, each with its own variables", () => {
+    const inside = traced(sum()).steps.find((step) => step.line === 7)!;
+    expect(inside.frames).toEqual([
+      {
+        name: "프로그램",
+        variables: [
+          { name: "A", value: "STACK()" },
+          { name: "N1", value: "4" },
+          { name: "N2", value: "6" },
+        ],
+      },
+      {
+        name: "A.SUM",
+        variables: [
+          { name: "N1", value: "4" },
+          { name: "N2", value: "6" },
+        ],
+      },
+    ]);
+  });
+
+  test("shows each object with its names, contents and methods at that moment", () => {
+    const { steps } = traced(sum());
+    expect(steps[1]!.objects).toEqual([{ id: 1, names: ["A"], contents: [], methods: [] }]);
+    expect(steps[2]!.objects).toEqual([{ id: 1, names: ["A"], contents: [], methods: ["SUM"] }]);
+  });
+
+  test("lists an object that only another object holds", () => {
+    const { steps } = traced('S := "hi"\nA := STACK(S)\nB := STACK(A)\nA := STACK()\nPRINT B\n');
+    expect(steps.at(-1)!.objects.map((card) => [card.names, card.contents])).toEqual([
+      [["A"], []],
+      [["B"], ['STACK("hi")']],
+      [[], ['"hi"']],
+    ]);
+  });
+
+  test("stops an endless loop", () => {
+    const result = traced("X := 1\nWHILE : X = 1\n   X := 1\nEND\n");
+    expect(result.error).toBe("run: stopped after 10000 steps");
+    expect(result.steps.length).toBe(10_000);
+  });
+
+  test("stops endless recursion", () => {
+    const result = traced(
+      "A := STACK()\nA : FUNC_DEF\n NAME : F\n PARAMETER : NUMBER : N\n RETURN : NUMBER\n" +
+        " X := SELF -> F(N)\n RETURN X\nEND\nN := 1\nY := A -> F(N)\n",
+    );
+    expect(result.error).toBe("run: stopped after 100 nested calls");
+    expect(result.steps.at(-1)!.frames.length).toBe(101);
+  });
+
+  test("keeps the steps that led to a run time error", () => {
+    const result = traced("A := STACK()\nA : FUNC_DEF\n NAME : F\n PARAMETER : NUMBER : N\n RETURN : NUMBER\n X := TOP\nEND\nY := A -> F(A)\n");
+    expect(result.error).toBe("6:7 run: expected a value on the stack, found an empty stack");
+    expect(result.steps.at(-1)!.line).toBe(6);
+  });
+});
+
+describe("command line", () => {
+  const repo = join(import.meta.dir, "..");
+  const elos = (command: string, file: string) => {
+    const { exitCode, stdout, stderr } = Bun.spawnSync([process.execPath, "src/cli.ts", command, file], { cwd: repo });
+    return { exitCode, stdout: stdout.toString(), stderr: stderr.toString() };
+  };
+  const input = join(goldenRoot, "sum", "input.elos");
+  const withFile = (text: string, use: (file: string) => void) => {
+    const folder = mkdtempSync(join(tmpdir(), "elos-"));
+    try {
+      const file = join(folder, "input.elos");
+      writeFileSync(file, text);
+      use(file);
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
+  };
+
+  test("run prints what the program prints", () => {
+    expect(elos("run", input)).toEqual({ exitCode: 0, stdout: "10\n", stderr: "" });
+  });
+
+  test("compile prints the generated JavaScript", () => {
+    expect(elos("compile", input).stdout).toBe(readFileSync(join(goldenRoot, "sum", "out.js"), "utf8"));
+  });
+
+  test("dump prints the stages that succeeded, then the error", () => {
+    withFile("BREAK\n", (file) => {
+      const result = elos("dump", file);
+      expect(result.exitCode).toBe(1);
+      expect(result.stdout).toStartWith('== tokens\n1:1 0-5 JUMP "BREAK"\n');
+      expect(result.stdout).toContain("== ast\n{");
+      expect(result.stdout).not.toContain("== ir");
+      expect(result.stderr).toBe('1:1 lower: expected a loop around it, found "BREAK"\n');
+    });
+  });
+
+  test("a run time error ends with its message and no stack trace", () => {
+    withFile("PRINT Z\n", (file) => {
+      expect(elos("run", file)).toEqual({ exitCode: 1, stdout: "", stderr: "Z is not defined\n" });
+    });
+  });
+
+  test("a byte order mark at the start of a file is skipped", () => {
+    withFile("﻿X := 1\nPRINT X\n", (file) => {
+      expect(elos("run", file).stdout).toBe("1\n");
+    });
   });
 });
