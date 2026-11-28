@@ -3,6 +3,7 @@ import { readdirSync, existsSync, readFileSync, writeFileSync, mkdtempSync, rmSy
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { compile, run as runTraced } from "../src/compile.ts";
+import { build, examples } from "../scripts/build.ts";
 import { formatTokens, lex } from "../src/lexer.ts";
 import { formatAst, parse } from "../src/parser.ts";
 import { formatIr, lower } from "../src/lower.ts";
@@ -344,5 +345,25 @@ describe("command line", () => {
     withFile("﻿X := 1\nPRINT X\n", (file) => {
       expect(elos("run", file).stdout).toBe("1\n");
     });
+  });
+});
+
+describe("playground build", () => {
+  test("lists every golden example, the original one first", async () => {
+    const list = await examples();
+    expect(list.map((example) => example.name)).toEqual(["sum", ...cases.filter((name) => name !== "sum").sort()]);
+    expect(list[0]!.source).toBe(readFileSync(join(goldenRoot, "sum", "input.elos"), "utf8"));
+  });
+
+  test("writes a page that loads its files by relative path", async () => {
+    const folder = mkdtempSync(join(tmpdir(), "elos-dist-"));
+    try {
+      await build(folder);
+      expect(readdirSync(folder).sort()).toEqual(["examples.json", "index.html", "main.js"]);
+      expect(readFileSync(join(folder, "index.html"), "utf8")).toContain('src="./main.js"');
+      expect(readFileSync(join(folder, "main.js"), "utf8")).toContain("./examples.json");
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
   });
 });

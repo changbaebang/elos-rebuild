@@ -4,12 +4,196 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>ELOS playground</title>
+    <!-- No icon, and no request for one. -->
+    <link rel="icon" href="data:," />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f6f7f9;
+        --panel: #ffffff;
+        --text: #1d232b;
+        --muted: #667080;
+        --border: #d7dce3;
+        --accent: #1f6feb;
+        --hover: #ffe58a;
+        --step: #bfe0ff;
+        --error: #c62828;
+        --keyword: #e8defc;
+        --name: #dcecff;
+        --literal: #dcf3df;
+        --symbol: #eceef2;
+        --declare: #1b7f3b;
+        --assign: #b25e00;
+        --call: #7b3fc4;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #101318;
+          --panel: #181c23;
+          --text: #e4e8ee;
+          --muted: #98a2b3;
+          --border: #2c333d;
+          --accent: #6ea8fe;
+          --hover: #6b5a12;
+          --step: #1d4a75;
+          --error: #ff7b72;
+          --keyword: #3a2d5c;
+          --name: #1f3552;
+          --literal: #1f432b;
+          --symbol: #272d37;
+          --declare: #6fd58c;
+          --assign: #ffb261;
+          --call: #c9a2ff;
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        padding: 16px;
+        background: var(--bg);
+        color: var(--text);
+        font: 14px/1.5 system-ui, sans-serif;
+      }
+      header { display: flex; flex-wrap: wrap; gap: 16px; align-items: baseline; }
+      h1 { margin: 0; font-size: 20px; }
+      h2 { margin: 0 0 8px; font-size: 13px; color: var(--muted); }
+      button, select {
+        font: inherit;
+        color: inherit;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 4px 12px;
+      }
+      button:not(:disabled) { cursor: pointer; }
+      button:disabled { opacity: 0.45; }
+      .columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-top: 12px; }
+      section.box, article {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 12px;
+        min-width: 0;
+      }
+      code, pre, textarea, .mono { font-family: ui-monospace, Consolas, monospace; }
+
+      /* The textarea sits on a copy of its text, which draws the highlights. */
+      .editor { position: relative; height: 30rem; }
+      .editor textarea, .editor pre {
+        position: absolute;
+        inset: 0;
+        margin: 0;
+        padding: 8px;
+        border: 0;
+        font-size: 14px;
+        line-height: 20px;
+        letter-spacing: normal;
+        white-space: pre;
+        tab-size: 4;
+      }
+      .editor pre { overflow: hidden; color: transparent; pointer-events: none; }
+      .editor textarea { width: 100%; height: 100%; resize: none; overflow: auto; background: transparent; color: inherit; }
+      .editor .step { background: var(--step); }
+      .editor .hover { background: var(--hover); }
+      .editor .error { text-decoration: underline wavy var(--error); text-decoration-skip-ink: none; }
+      #error, #run-error { margin: 8px 0 0; color: var(--error); }
+      #error:empty, #run-error:empty { display: none; }
+
+      .tabs { display: flex; gap: 4px; margin-bottom: 8px; }
+      .tabs button[aria-selected="true"] { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+      .tabs button.failed::after { content: " ●"; color: var(--error); }
+      #stage { height: 28rem; overflow: auto; }
+      .note { color: var(--muted); margin: 0 0 8px; }
+
+      .token-line { display: flex; flex-wrap: wrap; gap: 4px; align-items: flex-start; margin-bottom: 6px; }
+      .number { flex: none; width: 2.5em; text-align: right; color: var(--muted); user-select: none; }
+      .chip { display: inline-flex; flex-direction: column; align-items: center; border-radius: 5px; padding: 1px 6px; }
+      .chip small { font-size: 10px; color: var(--muted); }
+      .chip.keyword { background: var(--keyword); }
+      .chip.name { background: var(--name); }
+      .chip.literal { background: var(--literal); }
+      .chip.symbol { background: var(--symbol); }
+      .chip.layout { border: 1px dashed var(--border); color: var(--muted); }
+
+      details > :not(summary) { margin-left: 18px; }
+      summary { cursor: pointer; }
+      .node { white-space: nowrap; border-radius: 4px; }
+      div.node { padding-left: 14px; }
+      .node .field, .node .attribute { color: var(--muted); }
+      .node.Declare > b { color: var(--declare); }
+      .node.Assign > b { color: var(--assign); }
+      .node.CallMethod > b, .node.Self > b, .node.MethodCall > b, .node.SelfCall > b { color: var(--call); }
+      .legend b { margin-right: 4px; }
+      .legend .Declare { color: var(--declare); }
+      .legend .Assign { color: var(--assign); }
+      .legend .CallMethod { color: var(--call); }
+
+      .js-line { display: flex; gap: 12px; }
+      .js-line code { white-space: pre; }
+
+      /* Under the pointer or the cursor. The one holding the running line comes last and wins. */
+      #stage [data-start]:hover:not(details), #stage .hit { background-color: color-mix(in srgb, var(--hover) 45%, transparent); }
+      #stage .hit-inner { outline: 2px solid var(--accent); }
+      #stage .running { background-color: var(--step); }
+
+      .runner { margin-top: 12px; }
+      .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+      .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 12px; }
+      article pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+      .frame, .object { border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; margin-bottom: 6px; overflow-wrap: anywhere; }
+      .frame.current { border-color: var(--accent); }
+      .frame h3, .object h3 { margin: 0; font-size: 13px; }
+
+      @media (max-width: 800px) {
+        .columns { grid-template-columns: minmax(0, 1fr); }
+        .editor { height: 20rem; }
+      }
+    </style>
   </head>
   <body>
-    <main id="app">
+    <header>
       <h1>ELOS playground</h1>
-      <p>준비 중이다. 화면 설계는 docs/DESIGN.md 12절.</p>
-    </main>
-    <script type="module" src="/main.js"></script>
+      <label>예제 <select id="example"></select></label>
+    </header>
+
+    <div class="columns">
+      <section class="box">
+        <h2>ELOS 소스</h2>
+        <div class="editor">
+          <pre id="backdrop" aria-hidden="true"></pre>
+          <textarea id="source" spellcheck="false" wrap="off" aria-label="ELOS 소스"></textarea>
+        </div>
+        <p id="error" role="alert"></p>
+      </section>
+      <section class="box">
+        <div class="tabs" role="tablist">
+          <button type="button" role="tab" data-tab="tokens">토큰</button>
+          <button type="button" role="tab" data-tab="ast">AST</button>
+          <button type="button" role="tab" data-tab="ir">IR</button>
+          <button type="button" role="tab" data-tab="js">JS</button>
+        </div>
+        <div id="stage" role="tabpanel"></div>
+      </section>
+    </div>
+
+    <section class="box runner">
+      <div class="controls">
+        <button type="button" id="run">▶ 실행</button>
+        <button type="button" id="first" title="첫 걸음">⏮</button>
+        <button type="button" id="back">◀ 한 걸음</button>
+        <button type="button" id="forward">한 걸음 ▶</button>
+        <button type="button" id="last" title="마지막 걸음">⏭</button>
+        <span id="position"></span>
+      </div>
+      <p id="run-error" role="alert"></p>
+      <div class="cards">
+        <article><h2>지금 줄</h2><pre id="now"></pre></article>
+        <article><h2>변수 (호출별)</h2><div id="variables" class="mono"></div></article>
+        <article><h2>객체</h2><div id="objects" class="mono"></div></article>
+        <article><h2>출력</h2><pre id="output"></pre></article>
+      </div>
+    </section>
+
+    <script type="module" src="./main.js"></script>
   </body>
 </html>

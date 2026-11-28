@@ -5,7 +5,7 @@
   "scripts": {
     "test": "bun test",
     "dev": "bun run scripts/dev.ts",
-    "build": "bun build web/main.ts --outdir web/dist --target browser",
+    "build": "bun run scripts/build.ts",
     "elos": "bun run src/cli.ts"
   }
 }
