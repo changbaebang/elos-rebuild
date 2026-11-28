@@ -1,0 +1,279 @@
+{
+  "body": [
+    {
+      "kind": "Declare",
+      "name": "I",
+      "value": {
+        "kind": "Num",
+        "value": 0,
+        "span": "1:6 5-6"
+      },
+      "span": "1:1 0-6"
+    },
+    {
+      "kind": "Declare",
+      "name": "TOTAL",
+      "value": {
+        "kind": "Num",
+        "value": 0.5,
+        "span": "2:10 16-19"
+      },
+      "span": "2:1 7-19"
+    },
+    {
+      "kind": "Declare",
+      "name": "constructor",
+      "value": {
+        "kind": "Num",
+        "value": 10,
+        "span": "3:16 35-37"
+      },
+      "span": "3:1 20-37"
+    },
+    {
+      "kind": "Declare",
+      "name": "MSG",
+      "value": {
+        "kind": "Str",
+        "value": "say \"hi\" \\ bye",
+        "span": "4:8 45-64"
+      },
+      "span": "4:1 38-64"
+    },
+    {
+      "kind": "Loop",
+      "cond": {
+        "kind": "Binary",
+        "op": "<",
+        "left": {
+          "kind": "Var",
+          "name": "I",
+          "span": "6:9 74-75"
+        },
+        "right": {
+          "kind": "Var",
+          "name": "constructor",
+          "span": "6:13 78-89"
+        },
+        "span": "6:9 74-89"
+      },
+      "body": [
+        {
+          "kind": "Assign",
+          "name": "I",
+          "value": {
+            "kind": "Binary",
+            "op": "+",
+            "left": {
+              "kind": "Var",
+              "name": "I",
+              "span": "7:9 98-99"
+            },
+            "right": {
+              "kind": "Num",
+              "value": 1,
+              "span": "7:13 102-103"
+            },
+            "span": "7:9 98-103"
+          },
+          "span": "7:4 93-103"
+        },
+        {
+          "kind": "If",
+          "branches": [
+            {
+              "cond": {
+                "kind": "Binary",
+                "op": "=",
+                "left": {
+                  "kind": "Var",
+                  "name": "I",
+                  "span": "8:9 112-113"
+                },
+                "right": {
+                  "kind": "Num",
+                  "value": 2,
+                  "span": "8:13 116-117"
+                },
+                "span": "8:9 112-117"
+              },
+              "body": [
+                {
+                  "kind": "Jump",
+                  "to": "continue",
+                  "span": "9:7 124-132"
+                }
+              ],
+              "span": "8:4 107-132"
+            },
+            {
+              "cond": {
+                "kind": "Binary",
+                "op": "AND",
+                "left": {
+                  "kind": "Binary",
+                  "op": ">",
+                  "left": {
+                    "kind": "Var",
+                    "name": "I",
+                    "span": "10:14 146-147"
+                  },
+                  "right": {
+                    "kind": "Num",
+                    "value": 4,
+                    "span": "10:18 150-151"
+                  },
+                  "span": "10:14 146-151"
+                },
+                "right": {
+                  "kind": "Binary",
+                  "op": ">=",
+                  "left": {
+                    "kind": "Var",
+                    "name": "I",
+                    "span": "10:26 158-159"
+                  },
+                  "right": {
+                    "kind": "Num",
+                    "value": 5,
+                    "span": "10:31 163-164"
+                  },
+                  "span": "10:26 158-164"
+                },
+                "span": "10:13 145-165"
+              },
+              "body": [
+                {
+                  "kind": "Jump",
+                  "to": "break",
+                  "span": "11:7 172-177"
+                }
+              ],
+              "span": "10:4 136-177"
+            }
+          ],
+          "otherwise": [
+            {
+              "kind": "Assign",
+              "name": "TOTAL",
+              "value": {
+                "kind": "Binary",
+                "op": "-",
+                "left": {
+                  "kind": "Binary",
+                  "op": "+",
+                  "left": {
+                    "kind": "Var",
+                    "name": "TOTAL",
+                    "span": "13:16 201-206"
+                  },
+                  "right": {
+                    "kind": "Binary",
+                    "op": "/",
+                    "left": {
+                      "kind": "Binary",
+                      "op": "*",
+                      "left": {
+                        "kind": "Var",
+                        "name": "I",
+                        "span": "13:24 209-210"
+                      },
+                      "right": {
+                        "kind": "Num",
+                        "value": 2,
+                        "span": "13:28 213-214"
+                      },
+                      "span": "13:24 209-214"
+                    },
+                    "right": {
+                      "kind": "Num",
+                      "value": 2,
+                      "span": "13:32 217-218"
+                    },
+                    "span": "13:24 209-218"
+                  },
+                  "span": "13:16 201-218"
+                },
+                "right": {
+                  "kind": "Num",
+                  "value": 0,
+                  "span": "13:36 221-222"
+                },
+                "span": "13:16 201-222"
+              },
+              "span": "13:7 192-222"
+            }
+          ],
+          "span": "8:4 107-229"
+        }
+      ],
+      "span": "6:1 66-233"
+    },
+    {
+      "kind": "If",
+      "branches": [
+        {
+          "cond": {
+            "kind": "Binary",
+            "op": "OR",
+            "left": {
+              "kind": "Binary",
+              "op": "<>",
+              "left": {
+                "kind": "Var",
+                "name": "I",
+                "span": "17:7 241-242"
+              },
+              "right": {
+                "kind": "Num",
+                "value": 5,
+                "span": "17:12 246-247"
+              },
+              "span": "17:7 241-247"
+            },
+            "right": {
+              "kind": "Binary",
+              "op": "<=",
+              "left": {
+                "kind": "Var",
+                "name": "TOTAL",
+                "span": "17:19 253-258"
+              },
+              "right": {
+                "kind": "Num",
+                "value": 8.5,
+                "span": "17:28 262-265"
+              },
+              "span": "17:19 253-265"
+            },
+            "span": "17:6 240-266"
+          },
+          "body": [
+            {
+              "kind": "Print",
+              "value": {
+                "kind": "Var",
+                "name": "MSG",
+                "span": "18:10 276-279"
+              },
+              "span": "18:4 270-279"
+            }
+          ],
+          "span": "17:1 235-279"
+        }
+      ],
+      "otherwise": null,
+      "span": "17:1 235-283"
+    },
+    {
+      "kind": "Print",
+      "value": {
+        "kind": "Var",
+        "name": "TOTAL",
+        "span": "21:7 291-296"
+      },
+      "span": "21:1 285-296"
+    }
+  ],
+  "span": "1:1 0-297"
+}

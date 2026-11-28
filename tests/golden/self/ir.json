@@ -1,0 +1,109 @@
+{
+  "body": [
+    {
+      "kind": "Declare",
+      "name": "A",
+      "value": {
+        "kind": "NewStack",
+        "init": null,
+        "span": "1:6 5-12"
+      },
+      "span": "1:1 0-12"
+    },
+    {
+      "kind": "DefineMethod",
+      "target": "A",
+      "name": "PEEK",
+      "params": [
+        {
+          "name": "S",
+          "type": "STRING",
+          "span": "4:16 56-66"
+        }
+      ],
+      "returnType": "STACK",
+      "body": [
+        {
+          "kind": "Declare",
+          "name": "X",
+          "value": {
+            "kind": "Top",
+            "span": "7:9 94-97"
+          },
+          "span": "7:4 89-97"
+        },
+        {
+          "kind": "Declare",
+          "name": "Y",
+          "value": {
+            "kind": "CallMethod",
+            "target": {
+              "kind": "Self",
+              "span": "8:9 106-110"
+            },
+            "name": "PEEK",
+            "args": [
+              {
+                "kind": "Var",
+                "name": "S",
+                "span": "8:22 119-120"
+              }
+            ],
+            "span": "8:9 106-121"
+          },
+          "span": "8:4 101-121"
+        },
+        {
+          "kind": "Expr",
+          "value": {
+            "kind": "CallMethod",
+            "target": {
+              "kind": "Self",
+              "span": "9:4 125-129"
+            },
+            "name": "PEEK",
+            "args": [
+              {
+                "kind": "Var",
+                "name": "Y",
+                "span": "9:17 138-139"
+              }
+            ],
+            "span": "9:4 125-140"
+          },
+          "span": "9:4 125-140"
+        },
+        {
+          "kind": "Return",
+          "value": {
+            "kind": "Var",
+            "name": "X",
+            "span": "10:11 151-152"
+          },
+          "span": "10:4 144-152"
+        }
+      ],
+      "span": "2:1 13-156"
+    },
+    {
+      "kind": "Declare",
+      "name": "MSG",
+      "value": {
+        "kind": "Str",
+        "value": "PEEK is not called",
+        "span": "13:8 165-185"
+      },
+      "span": "13:1 158-185"
+    },
+    {
+      "kind": "Print",
+      "value": {
+        "kind": "Var",
+        "name": "MSG",
+        "span": "14:7 192-195"
+      },
+      "span": "14:1 186-195"
+    }
+  ],
+  "span": "1:1 0-196"
+}

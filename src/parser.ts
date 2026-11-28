@@ -1,6 +1,6 @@
 import type { Token, TokenKind } from "./lexer.ts";
 import type { Binary, Call, Expression, Ident, IfBranch, Param, Program, Statement, Value } from "./ast.ts";
-import type { Span } from "./span.ts";
+import { formatTree, type Span } from "./span.ts";
 import { ElosError } from "./errors.ts";
 
 /** Tokens that close a block. */
@@ -332,12 +332,7 @@ export function parse(tokens: Token[]): Program {
   return program();
 }
 
-/** Pretty JSON with every span on one line, written like tokens.txt (D-26). */
+/** `ast.json` (D-26). */
 export function formatAst(ast: Program): string {
-  const compact = (key: string, value: unknown) => {
-    if (key !== "span") return value;
-    const { line, column, start, end } = value as Span;
-    return `${line}:${column} ${start}-${end}`;
-  };
-  return `${JSON.stringify(ast, compact, 2)}\n`;
+  return formatTree(ast);
 }
