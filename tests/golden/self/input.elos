@@ -1,0 +1,14 @@
+A := STACK()
+A : FUNC_DEF
+   NAME : PEEK
+   PARAMETER : STRING : S
+   RETURN : STACK
+
+   X := TOP
+   Y := SELF -> PEEK(S)
+   SELF -> PEEK(Y)
+   RETURN X
+END
+
+MSG := "PEEK is not called"
+PRINT MSG

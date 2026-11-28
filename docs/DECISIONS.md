@@ -29,7 +29,7 @@
 | D-21 | `12abc`처럼 숫자에 글자가 붙은 입력 | 설계에 없음 | 정함 | 렉서 오류 `expected end of number, found "a"` |
 | D-22 | `tokens.txt`를 만드는 함수 | 설계에 없음 | 정함 | `src/lexer.ts`의 `formatTokens` |
 | D-23 | 렉서 오류 문구 | 설계에 없음 | 정함 | `expected a token, found "@"`, `expected closing ", found end of line`, `expected \" or \\, found \n` |
-| D-24 | `sum`에 없는 토큰의 예제 | DESIGN 8절의 문장별 예제 | 정함 | 지금은 `tests/golden/control/` 하나를 더한다 |
+| D-24 | `sum`에 없는 토큰의 예제 | DESIGN 8절의 문장별 예제 | 정함 | 지금은 `tests/golden/control/`과 `tests/golden/self/` 둘을 더한다. `self`는 메서드를 정의만 하고 부르지 않아 D-8에 기대지 않는다 |
 
 ## 기록
 
@@ -53,6 +53,7 @@
 - 2026-11-28 D-24: 파서 전에 나머지 토큰을 고정하되, 손으로 쓰는 골든은 하나로 줄인다.
 - 2026-11-28 목표: 완벽한 문법을 만드는 것이 목표가 아니다. 예전 컴파일러 수업을 다시 떠올리며 AI로 빠르게 만들어 내는 데 집중한다.
 - 2026-11-28 읽을 곳: `docs/READING.md`와 "사람이 채우기 전에는 다음 단계로 넘어가지 않는다"는 규칙을 없앤다. 내용이 대부분 이미 정한 결정과 겹쳤고, 빠르게 만드는 목표에 비해 번거로웠다. `AGENTS.md`, `DESIGN.md` 7·9·11절, `README.md`에서 관련 내용을 지웠다.
+- 2026-11-28 D-24: `SELF`, `TOP`, 타입 이름 `STRING`이 예제 없이 구현되어 `tests/golden/self/`를 더했다. 새 문법은 예제를 먼저 더한다는 `AGENTS.md` 규칙에서 빠졌던 부분이다.
 
 ## 따르지 않은 AI 제안
 
