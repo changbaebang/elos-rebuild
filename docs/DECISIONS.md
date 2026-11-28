@@ -29,13 +29,16 @@
 | D-21 | `12abc`처럼 숫자에 글자가 붙은 입력 | 설계에 없음 | 정함 | 렉서 오류 `expected end of number, found "a"` |
 | D-22 | `tokens.txt`를 만드는 함수 | 설계에 없음 | 정함 | `src/lexer.ts`의 `formatTokens` |
 | D-23 | 렉서 오류 문구 | 설계에 없음 | 정함 | `expected a token, found "@"`, `expected closing ", found end of line`, `expected \" or \\, found \n` |
-| D-24 | `sum`에 없는 토큰의 예제 | DESIGN 8절의 문장별 예제 | 정함 | 지금은 `tests/golden/control/`과 `tests/golden/self/` 둘을 더한다. `self`는 메서드를 정의만 하고 부르지 않아 D-8에 기대지 않는다. 파서 단계에서 괄호식과 `STACK(X)`를 쓰는 `tests/golden/expr/`를 더한다 |
+| D-24 | `sum`에 없는 토큰의 예제 | DESIGN 8절의 문장별 예제 | 정함 | 지금은 `tests/golden/control/`과 `tests/golden/self/` 둘을 더한다. `self`는 메서드를 정의만 하고 부르지 않아 D-8에 기대지 않는다. 파서 단계에서 괄호식과 `STACK(X)`를 쓰는 `tests/golden/expr/`를 더한다. 코드 생성 단계에서 `STACK(X)`와 `TOP`을 실행하는 `tests/golden/stack/`을 더한다 |
 | D-25 | AST 모양 | 설계에 없음 | 정함 | 문법 구조를 그대로 둔다(`MethodCall`, `SelfCall` 구분). 산술, 비교, 논리는 `Binary`. 괄호와 줄바꿈은 노드가 아니다. 노드의 span은 첫 토큰부터 마지막 토큰까지(끝 줄바꿈 제외). 문자열은 파서가 이스케이프를 푼다. 타입은 `src/ast.ts` |
 | D-26 | `ast.json` 모양 | DESIGN 6절은 IR을 JSON으로 덤프한다 | 정함 | span은 `"1:6 5-6"` 한 줄 문자열. 만드는 함수는 D-22처럼 `src/parser.ts`의 `formatAst` |
 | D-27 | 파서 오류 문구 | 설계에 없음 | 정함 | `expected END, found end of file` 모양의 짧은 영어. 받은 것은 글자, `end of line`, `end of file` 중 하나. 도움말은 붙이지 않는다 |
 | D-28 | `let`, `__elos`처럼 JavaScript와 겹치는 이름 | 설계에 없음 | 정함 | lowering에서 오류로 막는다. 이름을 바꿔 주지 않는다. 변수와 매개변수 이름은 JavaScript 예약어, `arguments`, `eval`, `__elos`를 막고, 메서드 이름은 `__proto__`만 막는다 |
 | D-29 | lowering 오류 문구 | 설계에 없음 | 정함 | `expected a method around it, found "SELF"`, `expected a loop around it, found "BREAK"`, `expected a name JavaScript allows, found "let"` |
 | D-30 | IR 모양과 `ir.json` | 뼈대의 호출 대상, 매개변수, IF 가지에 span이 없다 | 정함 | 모든 노드(프로그램 루트 포함)에 span을 더한다. `ir.json`은 D-26과 같은 표기이고 `src/lower.ts`의 `formatIr`이 만든다 |
+| D-31 | `out.js` 모양 | DESIGN 5절은 런타임 `__elos`를 맨 위에 한 번 넣는다 | 정함 | `"use strict"`, 런타임, 사용자 코드를 감싼 함수 순서. 괄호는 계산 순서에 필요한 곳과 `AND`, `OR`의 양쪽에만 쓴다 |
+| D-32 | `PRINT`로 스택 객체를 출력할 때 | 설계에 없음 | 정함 | `STACK()`, `STACK(4)`, `STACK(STACK())`. 숫자와 문자열은 값 그대로 |
+| D-33 | 빈 `TOP`의 실행 오류 | D-8은 줄 번호가 있는 실행 오류 | 정함 | `8:9 run: expected a value on the stack, found an empty stack`. 생성 코드는 `__elos.top(this, 8, 9)`로 위치를 넘긴다 |
 
 ## 기록
 
@@ -66,6 +69,7 @@
 - 2026-11-28 D-12: JavaScript의 함수 스코프가 DESIGN 6절의 프로그램, 메서드 스코프와 같다. DESIGN 5절의 `let`보다 이 결정이 우선한다.
 - 2026-11-28 D-28: 이름을 바꿔 주는 것보다 단순하다.
 - 2026-11-28 D-29, D-30: AI 추천을 따랐다. D-30은 모든 IR 노드가 span을 가진다는 `AGENTS.md` 규칙을 지키려는 것이다.
+- 2026-11-28 D-31~D-33, D-24: AI 추천을 따랐다. 사용자 코드를 함수로 감싸면 `console` 같은 변수 이름이 런타임을 깨지 않는다.
 
 ## 따르지 않은 AI 제안
 
