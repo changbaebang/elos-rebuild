@@ -28,6 +28,11 @@ const lowerErrors = [
     '3:25 lower: expected a name JavaScript allows, found "__elos"',
   ],
   ["__proto__ as a method name", "A -> __proto__(X)\n", '1:1 lower: expected a name JavaScript allows, found "__proto__"'],
+  [
+    "a parameter name used twice",
+    method("N , NUMBER : N", "   RETURN N\n"),
+    '3:38 lower: expected a new parameter name, found "N"',
+  ],
 ] as const;
 
 for (const [name, source, message] of lowerErrors) {

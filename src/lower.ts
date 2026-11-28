@@ -87,15 +87,20 @@ function lowerStatement(statement: Statement, scope: Scope): IrStmt {
     case "FuncDef": {
       const target = variable(statement.target).name;
       const name = checkName(statement.method, span, RESERVED_METHODS);
+      const declared = new Set<string>();
       const params = statement.params.map((param) => {
         // The parameter's span ends with its name.
         const start = param.span.end - param.name.length;
         const column = param.span.column + (start - param.span.start);
-        checkName(param.name, { ...param.span, column, start });
+        const nameSpan = { ...param.span, column, start };
+        checkName(param.name, nameSpan);
+        // Strict mode rejects a repeated parameter, without saying where it was (D-34).
+        if (declared.has(param.name)) fail(nameSpan, "a new parameter name", param.name);
+        declared.add(param.name);
         return { name: param.name, type: param.type, span: param.span };
       });
       // A loop around the definition does not reach into the method.
-      const inner: Scope = { declared: new Set(params.map((param) => param.name)), inMethod: true, inLoop: false };
+      const inner: Scope = { declared, inMethod: true, inLoop: false };
       const body = lowerBlock(statement.body, inner);
       return { kind: "DefineMethod", target, name, params, returnType: statement.returnType, body, span };
     }
