@@ -1,0 +1,21 @@
+I := 0
+TOTAL := 0.5
+constructor := 10
+MSG := "say \"hi\" \\ bye"
+
+WHILE : I < constructor
+   I := I + 1
+   IF : I = 2
+      CONTINUE
+   ELSEIF : (I > 4) AND (I >= 5)
+      BREAK
+   ELSE
+      TOTAL := TOTAL + I * 2 / 2 - 0
+   END
+END
+
+IF : (I <> 5) OR (TOTAL <= 8.5)
+   PRINT MSG
+END
+
+PRINT TOTAL

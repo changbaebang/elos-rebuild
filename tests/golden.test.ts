@@ -1,11 +1,17 @@
 import { describe, expect, test } from "bun:test";
-import { readdirSync, existsSync } from "node:fs";
+import { readdirSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { formatTokens, lex } from "../src/lexer.ts";
 
 const goldenRoot = join(import.meta.dir, "golden");
 const cases = readdirSync(goldenRoot, { withFileTypes: true })
   .filter((entry) => entry.isDirectory())
   .map((entry) => entry.name);
+
+function expectGolden(path: string, actual: string): void {
+  if (process.env.UPDATE_GOLDEN === "1") writeFileSync(path, actual);
+  expect(actual).toBe(readFileSync(path, "utf8"));
+}
 
 describe("golden examples", () => {
   test("there is at least one example", () => {
@@ -18,8 +24,31 @@ describe("golden examples", () => {
       expect(existsSync(join(goldenRoot, name, "stdout.txt"))).toBe(true);
     });
 
+    const readInput = () => readFileSync(join(goldenRoot, name, "input.elos"), "utf8");
+    const position = ({ kind, span }: ReturnType<typeof lex>[number]) => [kind, span.line, span.column];
+
+    test(`${name}: tokens.txt`, () => {
+      expectGolden(join(goldenRoot, name, "tokens.txt"), formatTokens(lex(readInput())));
+    });
+
+    test(`${name}: every token text is the source at its span`, () => {
+      const source = readInput();
+      for (const token of lex(source)) {
+        expect(token.text).toBe(source.slice(token.span.start, token.span.end));
+      }
+    });
+
+    test(`${name}: CRLF gives the same kinds, lines and columns`, () => {
+      const source = readInput();
+      expect(lex(source.replaceAll("\n", "\r\n")).map(position)).toEqual(lex(source).map(position));
+    });
+
+    test(`${name}: a missing final newline gives the same kinds`, () => {
+      const source = readInput();
+      expect(lex(source.trimEnd()).map((t) => t.kind)).toEqual(lex(source).map((t) => t.kind));
+    });
+
     // Turn each todo into a real comparison as the stage lands (DESIGN.md section 8).
-    test.todo(`${name}: tokens.txt`);
     test.todo(`${name}: ast.json`);
     test.todo(`${name}: ir.json`);
     test.todo(`${name}: out.js`);
