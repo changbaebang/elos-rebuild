@@ -1,0 +1,146 @@
+{
+  "kind": "Program",
+  "body": [
+    {
+      "kind": "Assign",
+      "target": {
+        "kind": "Ident",
+        "name": "A",
+        "span": "1:1 0-1"
+      },
+      "value": {
+        "kind": "StackNew",
+        "arg": null,
+        "span": "1:6 5-12"
+      },
+      "span": "1:1 0-12"
+    },
+    {
+      "kind": "FuncDef",
+      "target": {
+        "kind": "Ident",
+        "name": "A",
+        "span": "2:1 13-14"
+      },
+      "method": "SUM",
+      "params": [
+        {
+          "type": "NUMBER",
+          "name": "N1",
+          "span": "4:16 55-66"
+        },
+        {
+          "type": "NUMBER",
+          "name": "N2",
+          "span": "4:30 69-80"
+        }
+      ],
+      "returnType": "NUMBER",
+      "body": [
+        {
+          "kind": "Assign",
+          "target": {
+            "kind": "Ident",
+            "name": "SUM",
+            "span": "7:4 104-107"
+          },
+          "value": {
+            "kind": "Binary",
+            "op": "+",
+            "left": {
+              "kind": "Ident",
+              "name": "N1",
+              "span": "7:11 111-113"
+            },
+            "right": {
+              "kind": "Ident",
+              "name": "N2",
+              "span": "7:16 116-118"
+            },
+            "span": "7:11 111-118"
+          },
+          "span": "7:4 104-118"
+        },
+        {
+          "kind": "Return",
+          "value": {
+            "kind": "Ident",
+            "name": "SUM",
+            "span": "8:11 129-132"
+          },
+          "span": "8:4 122-132"
+        }
+      ],
+      "span": "2:1 13-136"
+    },
+    {
+      "kind": "Assign",
+      "target": {
+        "kind": "Ident",
+        "name": "N1",
+        "span": "11:1 138-140"
+      },
+      "value": {
+        "kind": "Num",
+        "value": 4,
+        "span": "11:7 144-145"
+      },
+      "span": "11:1 138-145"
+    },
+    {
+      "kind": "Assign",
+      "target": {
+        "kind": "Ident",
+        "name": "N2",
+        "span": "13:1 147-149"
+      },
+      "value": {
+        "kind": "Num",
+        "value": 6,
+        "span": "13:7 153-154"
+      },
+      "span": "13:1 147-154"
+    },
+    {
+      "kind": "Assign",
+      "target": {
+        "kind": "Ident",
+        "name": "B",
+        "span": "15:1 156-157"
+      },
+      "value": {
+        "kind": "MethodCall",
+        "target": {
+          "kind": "Ident",
+          "name": "A",
+          "span": "15:6 161-162"
+        },
+        "method": "SUM",
+        "args": [
+          {
+            "kind": "Ident",
+            "name": "N1",
+            "span": "15:16 171-173"
+          },
+          {
+            "kind": "Ident",
+            "name": "N2",
+            "span": "15:21 176-178"
+          }
+        ],
+        "span": "15:6 161-180"
+      },
+      "span": "15:1 156-180"
+    },
+    {
+      "kind": "Print",
+      "value": {
+        "kind": "Ident",
+        "name": "B",
+        "span": "17:7 188-189"
+      },
+      "span": "17:1 182-189"
+    }
+  ],
+  "span": "1:1 0-190"
+}

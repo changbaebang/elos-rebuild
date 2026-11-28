@@ -1,0 +1,122 @@
+{
+  "kind": "Program",
+  "body": [
+    {
+      "kind": "Assign",
+      "target": {
+        "kind": "Ident",
+        "name": "A",
+        "span": "1:1 0-1"
+      },
+      "value": {
+        "kind": "StackNew",
+        "arg": null,
+        "span": "1:6 5-12"
+      },
+      "span": "1:1 0-12"
+    },
+    {
+      "kind": "FuncDef",
+      "target": {
+        "kind": "Ident",
+        "name": "A",
+        "span": "2:1 13-14"
+      },
+      "method": "PEEK",
+      "params": [
+        {
+          "type": "STRING",
+          "name": "S",
+          "span": "4:16 56-66"
+        }
+      ],
+      "returnType": "STACK",
+      "body": [
+        {
+          "kind": "Assign",
+          "target": {
+            "kind": "Ident",
+            "name": "X",
+            "span": "7:4 89-90"
+          },
+          "value": {
+            "kind": "Top",
+            "span": "7:9 94-97"
+          },
+          "span": "7:4 89-97"
+        },
+        {
+          "kind": "Assign",
+          "target": {
+            "kind": "Ident",
+            "name": "Y",
+            "span": "8:4 101-102"
+          },
+          "value": {
+            "kind": "SelfCall",
+            "method": "PEEK",
+            "args": [
+              {
+                "kind": "Ident",
+                "name": "S",
+                "span": "8:22 119-120"
+              }
+            ],
+            "span": "8:9 106-121"
+          },
+          "span": "8:4 101-121"
+        },
+        {
+          "kind": "CallStmt",
+          "call": {
+            "kind": "SelfCall",
+            "method": "PEEK",
+            "args": [
+              {
+                "kind": "Ident",
+                "name": "Y",
+                "span": "9:17 138-139"
+              }
+            ],
+            "span": "9:4 125-140"
+          },
+          "span": "9:4 125-140"
+        },
+        {
+          "kind": "Return",
+          "value": {
+            "kind": "Ident",
+            "name": "X",
+            "span": "10:11 151-152"
+          },
+          "span": "10:4 144-152"
+        }
+      ],
+      "span": "2:1 13-156"
+    },
+    {
+      "kind": "Assign",
+      "target": {
+        "kind": "Ident",
+        "name": "MSG",
+        "span": "13:1 158-161"
+      },
+      "value": {
+        "kind": "Str",
+        "value": "PEEK is not called",
+        "span": "13:8 165-185"
+      },
+      "span": "13:1 158-185"
+    },
+    {
+      "kind": "Print",
+      "value": {
+        "kind": "Ident",
+        "name": "MSG",
+        "span": "14:7 192-195"
+      },
+      "span": "14:1 186-195"
+    }
+  ],
+  "span": "1:1 0-196"
+}

@@ -1,0 +1,11 @@
+A := STACK()
+A : FUNC_DEF
+   NAME : WRAP
+   PARAMETER : NUMBER : N
+   RETURN : STACK
+   S := STACK(N)
+   RETURN S
+END
+X := 1 + 2 * 3 - 4
+Y := (X + 2) * 3
+PRINT Y

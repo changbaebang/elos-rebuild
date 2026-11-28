@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { readdirSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { formatTokens, lex } from "../src/lexer.ts";
+import { formatAst, parse } from "../src/parser.ts";
 
 const goldenRoot = join(import.meta.dir, "golden");
 const cases = readdirSync(goldenRoot, { withFileTypes: true })
@@ -11,6 +12,19 @@ const cases = readdirSync(goldenRoot, { withFileTypes: true })
 function expectGolden(path: string, actual: string): void {
   if (process.env.UPDATE_GOLDEN === "1") writeFileSync(path, actual);
   expect(actual).toBe(readFileSync(path, "utf8"));
+}
+
+/** Walks any tree; a node is an object with a span. */
+function expectNested(value: unknown, parent?: { start: number; end: number }): void {
+  if (typeof value !== "object" || value === null) return;
+  const span = (value as { span?: { start: number; end: number } }).span;
+  if (span && parent) {
+    expect(span.start).toBeGreaterThanOrEqual(parent.start);
+    expect(span.end).toBeLessThanOrEqual(parent.end);
+  }
+  for (const [key, child] of Object.entries(value)) {
+    if (key !== "span") expectNested(child, span ?? parent);
+  }
 }
 
 describe("golden examples", () => {
@@ -48,8 +62,15 @@ describe("golden examples", () => {
       expect(lex(source.trimEnd()).map((t) => t.kind)).toEqual(lex(source).map((t) => t.kind));
     });
 
+    test(`${name}: ast.json`, () => {
+      expectGolden(join(goldenRoot, name, "ast.json"), formatAst(parse(lex(readInput()))));
+    });
+
+    test(`${name}: every AST span lies inside its parent's span`, () => {
+      expectNested(parse(lex(readInput())));
+    });
+
     // Turn each todo into a real comparison as the stage lands (DESIGN.md section 8).
-    test.todo(`${name}: ast.json`);
     test.todo(`${name}: ir.json`);
     test.todo(`${name}: out.js`);
     test.todo(`${name}: stdout`);
