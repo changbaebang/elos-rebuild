@@ -1,0 +1,247 @@
+{
+  "kind": "Program",
+  "body": [
+    {
+      "kind": "Assign",
+      "target": {
+        "kind": "Ident",
+        "name": "DONE",
+        "span": "1:1 0-4"
+      },
+      "value": {
+        "kind": "StackNew",
+        "arg": null,
+        "span": "1:9 8-15"
+      },
+      "span": "1:1 0-15"
+    },
+    {
+      "kind": "Assign",
+      "target": {
+        "kind": "Ident",
+        "name": "UNDONE",
+        "span": "2:1 16-22"
+      },
+      "value": {
+        "kind": "StackNew",
+        "arg": null,
+        "span": "2:11 26-33"
+      },
+      "span": "2:1 16-33"
+    },
+    {
+      "kind": "CallStmt",
+      "call": {
+        "kind": "MethodCall",
+        "target": {
+          "kind": "Ident",
+          "name": "DONE",
+          "span": "4:1 35-39"
+        },
+        "method": "PUSH",
+        "args": [
+          {
+            "kind": "Num",
+            "value": 10,
+            "span": "4:14 48-50"
+          }
+        ],
+        "span": "4:1 35-51"
+      },
+      "span": "4:1 35-51"
+    },
+    {
+      "kind": "CallStmt",
+      "call": {
+        "kind": "MethodCall",
+        "target": {
+          "kind": "Ident",
+          "name": "DONE",
+          "span": "5:1 52-56"
+        },
+        "method": "PUSH",
+        "args": [
+          {
+            "kind": "Num",
+            "value": 20,
+            "span": "5:14 65-67"
+          }
+        ],
+        "span": "5:1 52-68"
+      },
+      "span": "5:1 52-68"
+    },
+    {
+      "kind": "CallStmt",
+      "call": {
+        "kind": "MethodCall",
+        "target": {
+          "kind": "Ident",
+          "name": "DONE",
+          "span": "6:1 69-73"
+        },
+        "method": "PUSH",
+        "args": [
+          {
+            "kind": "Num",
+            "value": 30,
+            "span": "6:14 82-84"
+          }
+        ],
+        "span": "6:1 69-85"
+      },
+      "span": "6:1 69-85"
+    },
+    {
+      "kind": "Assign",
+      "target": {
+        "kind": "Ident",
+        "name": "X",
+        "span": "8:1 87-88"
+      },
+      "value": {
+        "kind": "MethodCall",
+        "target": {
+          "kind": "Ident",
+          "name": "DONE",
+          "span": "8:6 92-96"
+        },
+        "method": "POP",
+        "args": [],
+        "span": "8:6 92-105"
+      },
+      "span": "8:1 87-105"
+    },
+    {
+      "kind": "CallStmt",
+      "call": {
+        "kind": "MethodCall",
+        "target": {
+          "kind": "Ident",
+          "name": "UNDONE",
+          "span": "9:1 106-112"
+        },
+        "method": "PUSH",
+        "args": [
+          {
+            "kind": "Ident",
+            "name": "X",
+            "span": "9:16 121-122"
+          }
+        ],
+        "span": "9:1 106-123"
+      },
+      "span": "9:1 106-123"
+    },
+    {
+      "kind": "Print",
+      "value": {
+        "kind": "Ident",
+        "name": "X",
+        "span": "10:7 130-131"
+      },
+      "span": "10:1 124-131"
+    },
+    {
+      "kind": "Assign",
+      "target": {
+        "kind": "Ident",
+        "name": "X",
+        "span": "12:1 133-134"
+      },
+      "value": {
+        "kind": "MethodCall",
+        "target": {
+          "kind": "Ident",
+          "name": "DONE",
+          "span": "12:6 138-142"
+        },
+        "method": "POP",
+        "args": [],
+        "span": "12:6 138-151"
+      },
+      "span": "12:1 133-151"
+    },
+    {
+      "kind": "CallStmt",
+      "call": {
+        "kind": "MethodCall",
+        "target": {
+          "kind": "Ident",
+          "name": "UNDONE",
+          "span": "13:1 152-158"
+        },
+        "method": "PUSH",
+        "args": [
+          {
+            "kind": "Ident",
+            "name": "X",
+            "span": "13:16 167-168"
+          }
+        ],
+        "span": "13:1 152-169"
+      },
+      "span": "13:1 152-169"
+    },
+    {
+      "kind": "Print",
+      "value": {
+        "kind": "Ident",
+        "name": "X",
+        "span": "14:7 176-177"
+      },
+      "span": "14:1 170-177"
+    },
+    {
+      "kind": "Assign",
+      "target": {
+        "kind": "Ident",
+        "name": "X",
+        "span": "16:1 179-180"
+      },
+      "value": {
+        "kind": "MethodCall",
+        "target": {
+          "kind": "Ident",
+          "name": "UNDONE",
+          "span": "16:6 184-190"
+        },
+        "method": "POP",
+        "args": [],
+        "span": "16:6 184-199"
+      },
+      "span": "16:1 179-199"
+    },
+    {
+      "kind": "CallStmt",
+      "call": {
+        "kind": "MethodCall",
+        "target": {
+          "kind": "Ident",
+          "name": "DONE",
+          "span": "17:1 200-204"
+        },
+        "method": "PUSH",
+        "args": [
+          {
+            "kind": "Ident",
+            "name": "X",
+            "span": "17:14 213-214"
+          }
+        ],
+        "span": "17:1 200-215"
+      },
+      "span": "17:1 200-215"
+    },
+    {
+      "kind": "Print",
+      "value": {
+        "kind": "Ident",
+        "name": "X",
+        "span": "18:7 222-223"
+      },
+      "span": "18:1 216-223"
+    }
+  ],
+  "span": "1:1 0-224"
+}

@@ -33,6 +33,34 @@ const lowerErrors = [
     method("N , NUMBER : N", "   RETURN N\n"),
     '3:38 lower: expected a new parameter name, found "N"',
   ],
+  ["a template used as a stack", "S : TEMPLATE : STACK\nS -> PUSH(1)\n", '2:1 lower: expected an instance, found "S"'],
+  ["an instance made from a plain stack", "A := STACK()\nB := A()\n", '2:6 lower: expected a template, found "A"'],
+  ["a first value on a plain stack", "A := STACK()\nA.TOTAL := 0\n", '2:1 lower: expected a template, found "A"'],
+  [
+    "a field the template does not have",
+    "S : TEMPLATE : STACK\nS.TOTAL := 0\nS : FUNC_DEF\n NAME : F\n RETURN : NUMBER\n X := SELF.TOTL\nEND\n",
+    '6:7 lower: expected a field of the template, found "TOTL"',
+  ],
+  ["a field outside a method", "X := SELF.TOTAL\n", '1:6 lower: expected a method around it, found "SELF"'],
+  ["a template declared twice", "S : TEMPLATE : STACK\nS : TEMPLATE : STACK\n", '2:1 lower: expected a new template name, found "S"'],
+  ["a template named like a variable", "S := 1\nS : TEMPLATE : STACK\n", '2:1 lower: expected a new template name, found "S"'],
+  [
+    "a template inside a block",
+    "WHILE : 1 = 1\n S : TEMPLATE : STACK\nEND\n",
+    '2:2 lower: expected it outside any block, found "TEMPLATE"',
+  ],
+  [
+    "a template method after the first instance",
+    "S : TEMPLATE : STACK\nA := S()\nS : FUNC_DEF\n NAME : F\n RETURN : NUMBER\n PRINT A\nEND\n",
+    '3:1 lower: expected it before the first S(), found "FUNC_DEF"',
+  ],
+  ["a first value after the first instance", "S : TEMPLATE : STACK\nA := S()\nS.N := 0\n", '3:1 lower: expected it before the first S(), found "S.N"'],
+  [
+    "BASE with another method",
+    "A : FUNC_DEF\n NAME : F\n RETURN : NUMBER\n BASE -> GET()\nEND\n",
+    '4:2 lower: expected PUSH or POP, found "GET"',
+  ],
+  ["BASE outside a method", "BASE -> POP()\n", '1:1 lower: expected a method around it, found "BASE"'],
 ] as const;
 
 for (const [name, source, message] of lowerErrors) {
@@ -54,6 +82,19 @@ test("TOP of an empty stack stops the run and says where", () => {
   expect(() => new Function(js)()).toThrow("6:9 run: expected a value on the stack, found an empty stack");
 });
 
+test.each([
+  ["POP on an empty stack", "A := STACK()\nX := A -> POP()\n", "2:6 run: expected a value on the stack, found an empty stack"],
+  [
+    "BASE POP on an empty stack",
+    "A := STACK()\nA : FUNC_DEF\n NAME : POP\n RETURN : NUMBER\n X := BASE -> POP()\nEND\nA -> POP()\n",
+    "5:7 run: expected a value on the stack, found an empty stack",
+  ],
+  ["PUSH without a value", "A := STACK()\nA -> PUSH()\n", "2:1 run: expected a value to push, found nothing"],
+])("%s stops the run and says where", (_, source, message) => {
+  const { js } = generate(lower(parse(lex(source))), false);
+  expect(() => new Function(js)()).toThrow(message);
+});
+
 test("a method name may be a JavaScript reserved word", () => {
   expect(() => lower(parse(lex("A -> new(X)\n")))).not.toThrow();
 });
@@ -67,7 +108,10 @@ const parseErrors = [
   ["ELSE IF written as two words", "IF : A = B\n   PRINT A\nELSE IF : A = C\n", '3:6 parse: expected end of line, found "IF"'],
   ["a condition without a comparison", "WHILE : A\n", "1:10 parse: expected a comparison, found end of line"],
   ["an expression after TOP", "X := TOP + 1\n", '1:10 parse: expected end of line, found "+"'],
-  ["a number as an argument", "B := A -> F(1)\n", '1:13 parse: expected a name, found "1"'],
+  ["a string as an argument", 'B := A -> F("x")\n', '1:13 parse: expected a name or a number, found "\\"x\\""'],
+  ["a field read from outside", "X := A.TOTAL\n", '1:6 parse: expected SELF before ".", found "A"'],
+  ["a name as a first value", "S.N := X\n", '1:8 parse: expected a number, a string or STACK(), found "X"'],
+  ["a template of something else", "S : TEMPLATE : NUMBER\n", '1:16 parse: expected STACK, found "NUMBER"'],
 ] as const;
 
 for (const [name, source, message] of parseErrors) {

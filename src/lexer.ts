@@ -28,6 +28,9 @@ export type TokenKind =
   | "NAME"
   | "PARAMETER"
   | "WHILE"
+  | "TEMPLATE"
+  | "BASE"
+  | "DOT" // .
   | "LPAREN"
   | "RPAREN"
   | "COMMA"
@@ -62,6 +65,8 @@ const RESERVED = new Map<string, TokenKind>([
   ["NAME", "NAME"],
   ["PARAMETER", "PARAMETER"],
   ["WHILE", "WHILE"],
+  ["TEMPLATE", "TEMPLATE"],
+  ["BASE", "BASE"],
 ]);
 
 // The first match wins, so two-character symbols come before their prefixes.
@@ -82,6 +87,8 @@ const SYMBOLS: readonly (readonly [string, TokenKind])[] = [
   ["(", "LPAREN"],
   [")", "RPAREN"],
   [",", "COMMA"],
+  // Numbers are matched before symbols, so the point in 1.5 never gets here.
+  [".", "DOT"],
 ];
 
 const WORD = /[A-Za-z_][A-Za-z0-9_]*/y;

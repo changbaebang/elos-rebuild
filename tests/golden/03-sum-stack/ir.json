@@ -1,0 +1,364 @@
+{
+  "body": [
+    {
+      "kind": "DefineTemplate",
+      "name": "SUM_STACK",
+      "span": "1:1 0-28"
+    },
+    {
+      "kind": "InitField",
+      "template": "SUM_STACK",
+      "field": "TOTAL",
+      "value": {
+        "kind": "Num",
+        "value": 0,
+        "span": "2:20 48-49"
+      },
+      "span": "2:1 29-49"
+    },
+    {
+      "kind": "DefineMethod",
+      "target": "SUM_STACK",
+      "name": "PUSH",
+      "params": [
+        {
+          "name": "X",
+          "type": "NUMBER",
+          "span": "6:16 102-112"
+        }
+      ],
+      "returnType": "NUMBER",
+      "body": [
+        {
+          "kind": "Expr",
+          "value": {
+            "kind": "CallMethod",
+            "target": {
+              "kind": "Base",
+              "span": "8:4 135-139"
+            },
+            "name": "PUSH",
+            "args": [
+              {
+                "kind": "Var",
+                "name": "X",
+                "span": "8:17 148-149"
+              }
+            ],
+            "span": "8:4 135-150"
+          },
+          "span": "8:4 135-150"
+        },
+        {
+          "kind": "SetField",
+          "name": "TOTAL",
+          "value": {
+            "kind": "Binary",
+            "op": "+",
+            "left": {
+              "kind": "Field",
+              "name": "TOTAL",
+              "span": "9:18 168-178"
+            },
+            "right": {
+              "kind": "Var",
+              "name": "X",
+              "span": "9:31 181-182"
+            },
+            "span": "9:18 168-182"
+          },
+          "span": "9:4 154-182"
+        }
+      ],
+      "span": "4:1 51-186"
+    },
+    {
+      "kind": "DefineMethod",
+      "target": "SUM_STACK",
+      "name": "POP",
+      "params": [],
+      "returnType": "NUMBER",
+      "body": [
+        {
+          "kind": "Declare",
+          "name": "X",
+          "value": {
+            "kind": "CallMethod",
+            "target": {
+              "kind": "Base",
+              "span": "15:9 250-254"
+            },
+            "name": "POP",
+            "args": [],
+            "span": "15:9 250-263"
+          },
+          "span": "15:4 245-263"
+        },
+        {
+          "kind": "SetField",
+          "name": "TOTAL",
+          "value": {
+            "kind": "Binary",
+            "op": "-",
+            "left": {
+              "kind": "Field",
+              "name": "TOTAL",
+              "span": "16:18 281-291"
+            },
+            "right": {
+              "kind": "Var",
+              "name": "X",
+              "span": "16:31 294-295"
+            },
+            "span": "16:18 281-295"
+          },
+          "span": "16:4 267-295"
+        },
+        {
+          "kind": "Return",
+          "value": {
+            "kind": "Var",
+            "name": "X",
+            "span": "17:11 306-307"
+          },
+          "span": "17:4 299-307"
+        }
+      ],
+      "span": "12:1 188-311"
+    },
+    {
+      "kind": "DefineMethod",
+      "target": "SUM_STACK",
+      "name": "GET_SUM",
+      "params": [],
+      "returnType": "NUMBER",
+      "body": [
+        {
+          "kind": "Declare",
+          "name": "T",
+          "value": {
+            "kind": "Field",
+            "name": "TOTAL",
+            "span": "23:9 379-389"
+          },
+          "span": "23:4 374-389"
+        },
+        {
+          "kind": "Return",
+          "value": {
+            "kind": "Var",
+            "name": "T",
+            "span": "24:11 400-401"
+          },
+          "span": "24:4 393-401"
+        }
+      ],
+      "span": "20:1 313-405"
+    },
+    {
+      "kind": "Declare",
+      "name": "A",
+      "value": {
+        "kind": "NewInstance",
+        "template": "SUM_STACK",
+        "span": "27:6 412-423"
+      },
+      "span": "27:1 407-423"
+    },
+    {
+      "kind": "Declare",
+      "name": "B",
+      "value": {
+        "kind": "NewInstance",
+        "template": "SUM_STACK",
+        "span": "28:6 429-440"
+      },
+      "span": "28:1 424-440"
+    },
+    {
+      "kind": "Expr",
+      "value": {
+        "kind": "CallMethod",
+        "target": {
+          "kind": "Var",
+          "name": "A",
+          "span": "30:1 442-443"
+        },
+        "name": "PUSH",
+        "args": [
+          {
+            "kind": "Num",
+            "value": 1,
+            "span": "30:11 452-453"
+          }
+        ],
+        "span": "30:1 442-454"
+      },
+      "span": "30:1 442-454"
+    },
+    {
+      "kind": "Expr",
+      "value": {
+        "kind": "CallMethod",
+        "target": {
+          "kind": "Var",
+          "name": "A",
+          "span": "31:1 455-456"
+        },
+        "name": "PUSH",
+        "args": [
+          {
+            "kind": "Num",
+            "value": 2,
+            "span": "31:11 465-466"
+          }
+        ],
+        "span": "31:1 455-467"
+      },
+      "span": "31:1 455-467"
+    },
+    {
+      "kind": "Expr",
+      "value": {
+        "kind": "CallMethod",
+        "target": {
+          "kind": "Var",
+          "name": "A",
+          "span": "32:1 468-469"
+        },
+        "name": "PUSH",
+        "args": [
+          {
+            "kind": "Num",
+            "value": 3,
+            "span": "32:11 478-479"
+          }
+        ],
+        "span": "32:1 468-480"
+      },
+      "span": "32:1 468-480"
+    },
+    {
+      "kind": "Expr",
+      "value": {
+        "kind": "CallMethod",
+        "target": {
+          "kind": "Var",
+          "name": "B",
+          "span": "33:1 481-482"
+        },
+        "name": "PUSH",
+        "args": [
+          {
+            "kind": "Num",
+            "value": 10,
+            "span": "33:11 491-493"
+          }
+        ],
+        "span": "33:1 481-494"
+      },
+      "span": "33:1 481-494"
+    },
+    {
+      "kind": "Declare",
+      "name": "R",
+      "value": {
+        "kind": "CallMethod",
+        "target": {
+          "kind": "Var",
+          "name": "A",
+          "span": "35:6 501-502"
+        },
+        "name": "GET_SUM",
+        "args": [],
+        "span": "35:6 501-515"
+      },
+      "span": "35:1 496-515"
+    },
+    {
+      "kind": "Print",
+      "value": {
+        "kind": "Var",
+        "name": "R",
+        "span": "36:7 522-523"
+      },
+      "span": "36:1 516-523"
+    },
+    {
+      "kind": "Assign",
+      "name": "R",
+      "value": {
+        "kind": "CallMethod",
+        "target": {
+          "kind": "Var",
+          "name": "B",
+          "span": "37:6 529-530"
+        },
+        "name": "GET_SUM",
+        "args": [],
+        "span": "37:6 529-543"
+      },
+      "span": "37:1 524-543"
+    },
+    {
+      "kind": "Print",
+      "value": {
+        "kind": "Var",
+        "name": "R",
+        "span": "38:7 550-551"
+      },
+      "span": "38:1 544-551"
+    },
+    {
+      "kind": "Declare",
+      "name": "X",
+      "value": {
+        "kind": "CallMethod",
+        "target": {
+          "kind": "Var",
+          "name": "A",
+          "span": "40:6 558-559"
+        },
+        "name": "POP",
+        "args": [],
+        "span": "40:6 558-568"
+      },
+      "span": "40:1 553-568"
+    },
+    {
+      "kind": "Print",
+      "value": {
+        "kind": "Var",
+        "name": "X",
+        "span": "41:7 575-576"
+      },
+      "span": "41:1 569-576"
+    },
+    {
+      "kind": "Assign",
+      "name": "R",
+      "value": {
+        "kind": "CallMethod",
+        "target": {
+          "kind": "Var",
+          "name": "A",
+          "span": "42:6 582-583"
+        },
+        "name": "GET_SUM",
+        "args": [],
+        "span": "42:6 582-596"
+      },
+      "span": "42:1 577-596"
+    },
+    {
+      "kind": "Print",
+      "value": {
+        "kind": "Var",
+        "name": "R",
+        "span": "43:7 603-604"
+      },
+      "span": "43:1 597-604"
+    }
+  ],
+  "span": "1:1 0-605"
+}

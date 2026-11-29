@@ -1,0 +1,1 @@
+STACK(X)와 TOP

@@ -52,20 +52,22 @@ export function generate(ir: IrProgram, trace: boolean): CodegenOutput {
     if (span) lineMap.push({ jsLine: lines.length, elosLine: span.line });
   }
 
-  /** `names` are the variables of the surrounding scope, for the step records. */
-  function block(body: IrStmt[], depth: number, names: string[]): void {
+  /** What a step record needs to know about the surrounding scope. */
+  type Surroundings = { names: string[]; inMethod: boolean };
+
+  function block(body: IrStmt[], depth: number, scope: Surroundings): void {
     for (const stmt of body) {
-      if (trace) step(depth, String(stmt.span.line), names);
-      statement(stmt, depth, names);
+      if (trace) step(depth, String(stmt.span.line), scope);
+      statement(stmt, depth, scope);
     }
   }
 
-  function step(depth: number, line: string, names: string[]): void {
-    const scope = names.length > 0 ? `{ ${names.join(", ")} }` : "{}";
-    write(depth, `__elos.step(${line}, ${scope});`);
+  function step(depth: number, line: string, { names, inMethod }: Surroundings): void {
+    const variables = names.length > 0 ? `{ ${names.join(", ")} }` : "{}";
+    write(depth, `__elos.step(${line}, ${variables}${inMethod ? ", this" : ""});`);
   }
 
-  function statement(stmt: IrStmt, depth: number, names: string[]): void {
+  function statement(stmt: IrStmt, depth: number, scope: Surroundings): void {
     const { span } = stmt;
     switch (stmt.kind) {
       case "Declare":
@@ -82,22 +84,22 @@ export function generate(ir: IrProgram, trace: boolean): CodegenOutput {
         return write(depth, `${stmt.to};`, span);
       case "Loop":
         write(depth, `while (${expression(stmt.cond)}) {`, span);
-        block(stmt.body, depth + 1, names);
+        block(stmt.body, depth + 1, scope);
         return write(depth, "}");
       case "If":
         stmt.branches.forEach((branch, index) => {
           const opening = index === 0 ? "if" : "} else if";
           write(depth, `${opening} (${expression(branch.cond)}) {`, branch.span);
-          block(branch.body, depth + 1, names);
+          block(branch.body, depth + 1, scope);
         });
         if (stmt.otherwise) {
           write(depth, "} else {");
-          block(stmt.otherwise, depth + 1, names);
+          block(stmt.otherwise, depth + 1, scope);
         }
         return write(depth, "}");
       case "DefineMethod": {
         const params = stmt.params.map((param) => param.name);
-        const inner = [...params, ...declaredNames(stmt.body)];
+        const inner = { names: [...params, ...declaredNames(stmt.body)], inMethod: true };
         write(depth, `${stmt.target}.${stmt.name} = function (${params.join(", ")}) {`, span);
         if (trace) {
           // finally, so that RETURN and errors also leave the frame.
@@ -112,13 +114,20 @@ export function generate(ir: IrProgram, trace: boolean): CodegenOutput {
         }
         return write(depth, "};");
       }
+      case "DefineTemplate":
+        return write(depth, `var ${stmt.name} = __elos.template(${JSON.stringify(stmt.name)});`, span);
+      // A field is a property that starts with $, which no ELOS name can (D-54).
+      case "InitField":
+        return write(depth, `${stmt.template}.$${stmt.field} = ${expression(stmt.value)};`, span);
+      case "SetField":
+        return write(depth, `this.$${stmt.name} = ${expression(stmt.value)};`, span);
     }
   }
 
-  const names = declaredNames(ir.body);
-  block(ir.body, 1, names);
+  const program = { names: declaredNames(ir.body), inMethod: false };
+  block(ir.body, 1, program);
   // One more record, so that the effect of the last statement can be seen.
-  if (trace) step(1, "null", names);
+  if (trace) step(1, "null", program);
   lines.push("})();");
   return { js: `${lines.join("\n")}\n`, lineMap };
 }
@@ -136,9 +145,22 @@ function expression(expr: IrExpr): string {
     case "Top":
       // The position travels with the call, so an empty stack can say where it was read (D-33).
       return `__elos.top(this, ${expr.span.line}, ${expr.span.column})`;
+    case "Field":
+      return `this.$${expr.name}`;
+    case "NewInstance":
+      return `__elos.create(${expr.template})`;
     case "CallMethod": {
+      const args = expr.args.map(expression);
+      const { line, column } = expr.span;
+      if (expr.target.kind === "Base") {
+        return expr.name === "PUSH"
+          ? `__elos.push(this, ${args[0] ?? "undefined"}, ${line}, ${column})`
+          : `__elos.pop(this, ${line}, ${column})`;
+      }
       const target = expr.target.kind === "Self" ? "this" : expr.target.name;
-      return `${target}.${expr.name}(${expr.args.map(expression).join(", ")})`;
+      // The built-in PUSH and POP report errors, so their calls leave their position behind (D-54).
+      const placed = expr.name === "PUSH" || expr.name === "POP" ? `__elos.at(${line}, ${column}, ${target})` : target;
+      return `${placed}.${expr.name}(${args.join(", ")})`;
     }
     case "Binary": {
       const { js, precedence } = OPERATORS[expr.op]!;

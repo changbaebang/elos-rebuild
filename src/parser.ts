@@ -1,5 +1,7 @@
 import type { Token, TokenKind } from "./lexer.ts";
-import type { Binary, Call, Expression, Ident, IfBranch, Param, Program, Statement, Value } from "./ast.ts";
+import type {
+  Argument, Binary, Call, Expression, FirstValue, Ident, IfBranch, Num, Param, Program, StackNew, Statement, Str, Value,
+} from "./ast.ts";
 import { formatTree, type Span } from "./span.ts";
 import { ElosError } from "./errors.ts";
 
@@ -18,7 +20,7 @@ function join(first: { span: Span }, last: { span: Span }): Span {
   return { ...first.span, end: last.span.end };
 }
 
-/** Recursive descent over the EBNF in DESIGN.md section 4. Expects the tokens of `lex`, ending in EOF. */
+/** Recursive descent over the EBNF in DESIGN.md sections 4 and 13. Expects the tokens of `lex`, ending in EOF. */
 export function parse(tokens: Token[]): Program {
   let pos = 0;
 
@@ -68,11 +70,13 @@ export function parse(tokens: Token[]): Program {
       case "WHILE":
         return whileStatement();
       case "IDENT":
-        return peek(1).kind === "COLON" ? funcDef() : line(identStatement());
-      case "SELF": {
-        const call = selfCall();
-        return line({ kind: "CallStmt", call, span: call.span });
-      }
+        if (peek(1).kind === "DOT") return line(fieldInit());
+        if (peek(1).kind !== "COLON") return line(identStatement());
+        return peek(2).kind === "TEMPLATE" ? line(templateDef()) : funcDef();
+      case "SELF":
+        return line(peek(1).kind === "DOT" ? fieldAssign() : callStatement(selfCall()));
+      case "BASE":
+        return line(callStatement(baseCall()));
       case "PRINT":
       case "RETURN": {
         const keyword = next();
@@ -93,13 +97,52 @@ export function parse(tokens: Token[]): Program {
     return node;
   }
 
+  function callStatement(call: Call): Statement {
+    return { kind: "CallStmt", call, span: call.span };
+  }
+
+  // template_def = IDENT ":" "TEMPLATE" ":" "STACK"
+  function templateDef(): Statement {
+    const name = ident();
+    expect("COLON", ":");
+    expect("TEMPLATE", "TEMPLATE");
+    expect("COLON", ":");
+    const base = expect("STACK", "STACK").text;
+    return { kind: "Template", name, base, span: since(name) };
+  }
+
+  // field_init = IDENT "." IDENT ":=" ( NUMBER_LIT | STRING | "STACK" "(" ")" )
+  function fieldInit(): Statement {
+    const template = ident();
+    expect("DOT", ".");
+    const field = ident().name;
+    expect("ASSIGN", ":=");
+    const value = firstValue();
+    return { kind: "FieldInit", template, field, value, span: since(template) };
+  }
+
+  function firstValue(): FirstValue {
+    const first = peek();
+    if (first.kind === "STRING") return string();
+    if (first.kind === "NUMBER_LIT") return number();
+    if (first.kind !== "STACK") fail("a number, a string or STACK()");
+    return stackNew(false);
+  }
+
+  // field_assign = "SELF" "." IDENT ":=" expr
+  function fieldAssign(): Statement {
+    const keyword = expect("SELF", "SELF");
+    expect("DOT", ".");
+    const field = ident().name;
+    expect("ASSIGN", ":=");
+    const value = expression();
+    return { kind: "FieldAssign", field, value, span: since(keyword) };
+  }
+
   /** assign_stmt or method_call: both start with an identifier. */
   function identStatement(): Statement {
     const after = peek(1).kind;
-    if (after === "ARROW") {
-      const call = methodCall();
-      return { kind: "CallStmt", call, span: call.span };
-    }
+    if (after === "ARROW") return callStatement(methodCall());
     const target = ident();
     if (after !== "ASSIGN") fail(":=, -> or :");
     next();
@@ -111,29 +154,60 @@ export function parse(tokens: Token[]): Program {
     const first = peek();
     switch (first.kind) {
       case "STRING":
-        next();
-        // The lexer has already rejected every escape other than \" and \\.
-        return { kind: "Str", value: first.text.slice(1, -1).replace(/\\(["\\])/g, "$1"), span: first.span };
+        return string();
       case "TOP":
         next();
         return { kind: "Top", span: first.span };
-      case "STACK": {
-        next();
-        expect("LPAREN", "(");
-        const arg = peek().kind === "RPAREN" ? null : ident();
-        expect("RPAREN", ")");
-        return { kind: "StackNew", arg, span: since(first) };
-      }
+      case "STACK":
+        return stackNew(true);
       case "SELF":
-        return selfCall();
+        return peek(1).kind === "DOT" ? expression() : selfCall();
+      case "BASE":
+        return baseCall();
       case "IDENT":
-        return peek(1).kind === "ARROW" ? methodCall() : expression();
+        if (peek(1).kind === "ARROW") return methodCall();
+        return peek(1).kind === "LPAREN" ? newInstance() : expression();
       case "NUMBER_LIT":
       case "LPAREN":
         return expression();
       default:
         return fail("a value");
     }
+  }
+
+  function string(): Str {
+    const token = expect("STRING", "a string");
+    // The lexer has already rejected every escape other than \" and \\.
+    return { kind: "Str", value: token.text.slice(1, -1).replace(/\\(["\\])/g, "$1"), span: token.span };
+  }
+
+  function number(): Num {
+    const token = expect("NUMBER_LIT", "a number");
+    return { kind: "Num", value: Number(token.text), span: token.span };
+  }
+
+  /** `STACK()`, and `STACK(X)` where a starting value is allowed. */
+  function stackNew(takesValue: boolean): StackNew {
+    const keyword = expect("STACK", "STACK");
+    expect("LPAREN", "(");
+    const arg = takesValue && peek().kind !== "RPAREN" ? ident() : null;
+    expect("RPAREN", ")");
+    return { kind: "StackNew", arg, span: since(keyword) };
+  }
+
+  // new_instance = IDENT "(" ")"
+  function newInstance(): Value {
+    const template = ident();
+    expect("LPAREN", "(");
+    expect("RPAREN", ")");
+    return { kind: "NewInstance", template, span: since(template) };
+  }
+
+  function baseCall(): Call {
+    const keyword = expect("BASE", "BASE");
+    expect("ARROW", "->");
+    const { method, args } = call();
+    return { kind: "BaseCall", method, args, span: since(keyword) };
   }
 
   function methodCall(): Call {
@@ -150,20 +224,27 @@ export function parse(tokens: Token[]): Program {
     return { kind: "SelfCall", method, args, span: since(keyword) };
   }
 
-  // call = IDENT , "(" , [ IDENT , { "," , IDENT } ] , ")"
-  function call(): { method: string; args: Ident[] } {
+  // call = IDENT "(" [ arg { "," arg } ] ")"
+  function call(): { method: string; args: Argument[] } {
     const method = ident().name;
     expect("LPAREN", "(");
-    const args: Ident[] = [];
+    const args: Argument[] = [];
     if (peek().kind !== "RPAREN") {
-      args.push(ident());
+      args.push(argument());
       while (peek().kind === "COMMA") {
         next();
-        args.push(ident());
+        args.push(argument());
       }
     }
     expect("RPAREN", ")");
     return { method, args };
+  }
+
+  // arg = IDENT | NUMBER_LIT
+  function argument(): Argument {
+    if (peek().kind === "NUMBER_LIT") return number();
+    if (peek().kind !== "IDENT") fail("a name or a number");
+    return ident();
   }
 
   function ident(): Ident {
@@ -225,13 +306,17 @@ export function parse(tokens: Token[]): Program {
     const method = ident().name;
     endOfLine();
 
-    header("PARAMETER");
-    const params = [param()];
-    while (peek().kind === "COMMA") {
-      next();
+    // A method without parameters leaves the line out (D-6).
+    const params: Param[] = [];
+    if (peek().kind === "PARAMETER") {
+      header("PARAMETER");
       params.push(param());
+      while (peek().kind === "COMMA") {
+        next();
+        params.push(param());
+      }
+      endOfLine();
     }
-    endOfLine();
 
     header("RETURN");
     const returnType = typeName();
@@ -315,13 +400,20 @@ export function parse(tokens: Token[]): Program {
     return left;
   }
 
-  // factor = IDENT | NUMBER_LIT | "(" expr ")"
+  // factor = IDENT | NUMBER_LIT | "SELF" "." IDENT | "(" expr ")"
   function factor(): Expression {
     const first = peek();
-    if (first.kind === "IDENT") return ident();
-    if (first.kind === "NUMBER_LIT") {
+    if (first.kind === "IDENT") {
+      // Values kept in an object are reached only from its own methods (D-49).
+      if (peek(1).kind === "DOT") fail('SELF before "."');
+      return ident();
+    }
+    if (first.kind === "NUMBER_LIT") return number();
+    if (first.kind === "SELF" && peek(1).kind === "DOT") {
       next();
-      return { kind: "Num", value: Number(first.text), span: first.span };
+      next();
+      const name = ident().name;
+      return { kind: "Field", name, span: since(first) };
     }
     expect("LPAREN", "an expression");
     const inner = expression();

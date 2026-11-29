@@ -50,10 +50,24 @@ export function compile(source: string, options: CompileOptions = { trace: false
 }
 
 /** One call and the variables it holds, with values written out as text. */
-export type Frame = { name: string; variables: { name: string; value: string }[] };
+export type Frame = {
+  name: string;
+  variables: { name: string; value: string }[];
+  /** In a method, the id of the stack it was called on. */
+  self?: number;
+};
 
-/** One stack object: the variables that name it, what it holds and its methods. */
-export type ObjectCard = { id: number; names: string[]; contents: string[]; methods: string[] };
+/** One stack: what it was made from, the names that lead to it and what it holds. */
+export type ObjectCard = {
+  id: number;
+  /** "STACK", or the name of its template. */
+  type: string;
+  names: string[];
+  /** Bottom first. */
+  contents: string[];
+  fields: { name: string; value: string }[];
+  methods: string[];
+};
 
 export type Step = {
   /** The ELOS line about to run, or null once the program has finished. */

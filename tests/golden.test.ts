@@ -42,6 +42,7 @@ describe("golden examples", () => {
     test(`${name} has an input and an expected stdout`, () => {
       expect(existsSync(join(goldenRoot, name, "input.elos"))).toBe(true);
       expect(existsSync(join(goldenRoot, name, "stdout.txt"))).toBe(true);
+      expect(existsSync(join(goldenRoot, name, "title.txt"))).toBe(true);
     });
 
     const readInput = () => readFileSync(join(goldenRoot, name, "input.elos"), "utf8");
@@ -253,6 +254,7 @@ describe("step by step", () => {
       },
       {
         name: "A.SUM",
+        self: 1,
         variables: [
           { name: "N1", value: "4" },
           { name: "N2", value: "6" },
@@ -263,8 +265,9 @@ describe("step by step", () => {
 
   test("shows each object with its names, contents and methods at that moment", () => {
     const { steps } = traced(sum());
-    expect(steps[1]!.objects).toEqual([{ id: 1, names: ["A"], contents: [], methods: [] }]);
-    expect(steps[2]!.objects).toEqual([{ id: 1, names: ["A"], contents: [], methods: ["SUM"] }]);
+    const card = { id: 1, type: "STACK", names: ["A"], contents: [], fields: [] };
+    expect(steps[1]!.objects).toEqual([{ ...card, methods: [] }]);
+    expect(steps[2]!.objects).toEqual([{ ...card, methods: ["SUM"] }]);
   });
 
   test("lists an object that only another object holds", () => {
@@ -274,6 +277,31 @@ describe("step by step", () => {
       [["B"], ['STACK("hi")']],
       [[], ['"hi"']],
     ]);
+  });
+
+  test("shows how an instance changes inside its own PUSH", () => {
+    const source = readFileSync(join(goldenRoot, "03-sum-stack", "input.elos"), "utf8");
+    const states = traced(source).steps.flatMap((step) => {
+      const self = step.frames.at(-1)!.self;
+      const card = step.objects.find((each) => each.id === self);
+      return card && step.line! <= 10 ? [`${step.line}: [${card.contents}] ${card.fields[0]!.value}`] : [];
+    });
+    // Line 8 pushes and line 9 adds to the total.
+    expect(states.slice(0, 4)).toEqual(["8: [] 0", "9: [1] 0", "8: [1] 1", "9: [1,2] 1"]);
+  });
+
+  test("lists the stack an instance keeps in a field under both of its names", () => {
+    const source = readFileSync(join(goldenRoot, "06-max-stack", "input.elos"), "utf8");
+    const cards = traced(source).steps.at(-1)!.objects;
+    expect(cards.map(({ type, names, contents }) => ({ type, names, contents }))).toEqual([
+      { type: "MAX_STACK", names: ["S"], contents: ["3"] },
+      { type: "STACK", names: ["S.OLD_MAXES"], contents: ["0"] },
+    ]);
+    expect(cards[0]!.fields).toEqual([
+      { name: "CURRENT", value: "3" },
+      { name: "OLD_MAXES", value: "STACK(0)" },
+    ]);
+    expect(cards[0]!.methods).toEqual(["PUSH", "POP", "GET_MAX"]);
   });
 
   test("stops an endless loop", () => {
@@ -349,10 +377,16 @@ describe("command line", () => {
 });
 
 describe("playground build", () => {
-  test("lists every golden example, the original one first", async () => {
+  test("lists the lessons first, then the compiler examples starting with the original", async () => {
     const list = await examples();
-    expect(list.map((example) => example.name)).toEqual(["sum", ...cases.filter((name) => name !== "sum").sort()]);
-    expect(list[0]!.source).toBe(readFileSync(join(goldenRoot, "sum", "input.elos"), "utf8"));
+    const lessons = ["01-lifo", "02-undo", "03-sum-stack", "04-twice-stack", "05-postfix", "06-max-stack"];
+    expect(list.map((example) => `${example.group}/${example.name}`)).toEqual([
+      ...lessons.map((name) => `스택 배우기/${name}`),
+      ...["sum", "control", "expr", "self", "stack"].map((name) => `컴파일러 예제/${name}`),
+    ]);
+    expect(list.length).toBe(cases.length);
+    expect(list[0]!.title).toBe("1. 나중에 넣은 것이 먼저 나온다");
+    expect(list[0]!.source).toBe(readFileSync(join(goldenRoot, "01-lifo", "input.elos"), "utf8"));
   });
 
   test("writes a page that loads its files by relative path", async () => {
@@ -365,5 +399,85 @@ describe("playground build", () => {
     } finally {
       rmSync(folder, { recursive: true, force: true });
     }
+  });
+});
+
+describe("stacks and templates", () => {
+  const method = (target: string, name: string, param: string, body: string) =>
+    `${target} : FUNC_DEF\n NAME : ${name}\n${param ? ` PARAMETER : NUMBER : ${param}\n` : ""} RETURN : NUMBER\n${body}END\n`;
+
+  test("a template translates to an object that instances are made from", () => {
+    const source = [
+      "S : TEMPLATE : STACK",
+      "S.TOTAL := 0",
+      "S.HISTORY := STACK()",
+      "",
+      "S : FUNC_DEF",
+      "   NAME : PUSH",
+      "   PARAMETER : NUMBER : X",
+      "   RETURN : NUMBER",
+      "   BASE -> PUSH(X)",
+      "   SELF.TOTAL := SELF.TOTAL + X",
+      "END",
+      "",
+      "S : FUNC_DEF",
+      "   NAME : POP",
+      "   RETURN : NUMBER",
+      "   X := BASE -> POP()",
+      "   RETURN X",
+      "END",
+      "",
+      "A := S()",
+      "A -> PUSH(1)",
+      "Y := A -> POP()",
+      "",
+    ].join("\n");
+    const { js } = compileJs(source);
+    expect(js.slice(js.indexOf("(function () {"))).toBe(
+      [
+        "(function () {",
+        '  var S = __elos.template("S");',
+        "  S.$TOTAL = 0;",
+        "  S.$HISTORY = __elos.stack();",
+        "  S.PUSH = function (X) {",
+        "    __elos.push(this, X, 9, 4);",
+        "    this.$TOTAL = this.$TOTAL + X;",
+        "  };",
+        "  S.POP = function () {",
+        "    var X = __elos.pop(this, 16, 9);",
+        "    return X;",
+        "  };",
+        "  var A = __elos.create(S);",
+        "  __elos.at(21, 1, A).PUSH(1);",
+        "  var Y = __elos.at(22, 6, A).POP();",
+        "})();",
+        "",
+      ].join("\n"),
+    );
+  });
+
+  test("a stack prints bottom to top, under the name of its template", () => {
+    const source =
+      "S : TEMPLATE : STACK\nA := S()\nA -> PUSH(1)\nA -> PUSH(2)\nPRINT A\n" +
+      "B := STACK()\nPRINT B\nB -> PUSH(A)\nPRINT B\nB -> PUSH(B)\nPRINT B\n";
+    expect(run(source)).toEqual(["S(1, 2)", "STACK()", "STACK(S(1, 2))", "STACK(S(1, 2), ...)"]);
+  });
+
+  test("each instance gets its own values and its own field stack", () => {
+    const source =
+      "S : TEMPLATE : STACK\nS.N := 0\nS.H := STACK()\n" +
+      method("S", "ADD", "V", " H := SELF.H\n H -> PUSH(V)\n SELF.N := SELF.N + V\n") +
+      method("S", "SHOW", "", " H := SELF.H\n PRINT H\n N := SELF.N\n PRINT N\n") +
+      "A := S()\nB := S()\nA -> ADD(1)\nB -> ADD(2)\nA -> SHOW()\nB -> SHOW()\n";
+    expect(run(source)).toEqual(["STACK(1)", "1", "STACK(2)", "2"]);
+  });
+
+  test("SELF calls the redefined method and BASE the built-in one, also on a plain instance", () => {
+    const source =
+      "A := STACK()\n" +
+      method("A", "PUSH", "X", " D := X * 10\n BASE -> PUSH(D)\n") +
+      method("A", "ADD_ONE", "", " SELF -> PUSH(1)\n V := TOP\n RETURN V\n") +
+      "R := A -> ADD_ONE()\nPRINT R\nPRINT A\n";
+    expect(run(source)).toEqual(["10", "STACK(10)"]);
   });
 });

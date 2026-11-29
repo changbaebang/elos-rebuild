@@ -6,16 +6,28 @@ const root = join(import.meta.dir, "..");
 const golden = join(root, "tests", "golden");
 export const web = join(root, "web");
 
-export type Example = { name: string; source: string };
+export type Example = { name: string; title: string; group: string; source: string };
 
-/** The golden examples are the playground's examples (DESIGN.md section 12.3). The original comes first. */
+/** Folders that start with a number are the lessons; the others exercise the compiler (D-52). */
+const isLesson = (name: string) => /^\d/.test(name);
+
+/**
+ * The golden examples are the playground's examples (DESIGN.md section 12.3):
+ * the lessons in order, then the compiler examples with the original first.
+ */
 export async function examples(): Promise<Example[]> {
+  const rank = (name: string) => (isLesson(name) ? 0 : name === "sum" ? 1 : 2);
   const names = readdirSync(golden, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name)
-    .sort((a, b) => Number(b === "sum") - Number(a === "sum") || a.localeCompare(b));
+    .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
   return Promise.all(
-    names.map(async (name) => ({ name, source: await Bun.file(join(golden, name, "input.elos")).text() })),
+    names.map(async (name) => ({
+      name,
+      title: (await Bun.file(join(golden, name, "title.txt")).text()).trim(),
+      group: isLesson(name) ? "스택 배우기" : "컴파일러 예제",
+      source: await Bun.file(join(golden, name, "input.elos")).text(),
+    })),
   );
 }
 

@@ -1,0 +1,327 @@
+{
+  "kind": "Program",
+  "body": [
+    {
+      "kind": "Template",
+      "name": {
+        "kind": "Ident",
+        "name": "CALC",
+        "span": "1:1 0-4"
+      },
+      "base": "STACK",
+      "span": "1:1 0-23"
+    },
+    {
+      "kind": "FuncDef",
+      "target": {
+        "kind": "Ident",
+        "name": "CALC",
+        "span": "3:1 25-29"
+      },
+      "method": "ADD",
+      "params": [],
+      "returnType": "NUMBER",
+      "body": [
+        {
+          "kind": "Assign",
+          "target": {
+            "kind": "Ident",
+            "name": "RIGHT",
+            "span": "6:4 77-82"
+          },
+          "value": {
+            "kind": "SelfCall",
+            "method": "POP",
+            "args": [],
+            "span": "6:13 86-99"
+          },
+          "span": "6:4 77-99"
+        },
+        {
+          "kind": "Assign",
+          "target": {
+            "kind": "Ident",
+            "name": "LEFT",
+            "span": "7:4 103-107"
+          },
+          "value": {
+            "kind": "SelfCall",
+            "method": "POP",
+            "args": [],
+            "span": "7:12 111-124"
+          },
+          "span": "7:4 103-124"
+        },
+        {
+          "kind": "Assign",
+          "target": {
+            "kind": "Ident",
+            "name": "VALUE",
+            "span": "8:4 128-133"
+          },
+          "value": {
+            "kind": "Binary",
+            "op": "+",
+            "left": {
+              "kind": "Ident",
+              "name": "LEFT",
+              "span": "8:13 137-141"
+            },
+            "right": {
+              "kind": "Ident",
+              "name": "RIGHT",
+              "span": "8:20 144-149"
+            },
+            "span": "8:13 137-149"
+          },
+          "span": "8:4 128-149"
+        },
+        {
+          "kind": "CallStmt",
+          "call": {
+            "kind": "SelfCall",
+            "method": "PUSH",
+            "args": [
+              {
+                "kind": "Ident",
+                "name": "VALUE",
+                "span": "9:17 166-171"
+              }
+            ],
+            "span": "9:4 153-172"
+          },
+          "span": "9:4 153-172"
+        },
+        {
+          "kind": "Return",
+          "value": {
+            "kind": "Ident",
+            "name": "VALUE",
+            "span": "10:11 183-188"
+          },
+          "span": "10:4 176-188"
+        }
+      ],
+      "span": "3:1 25-192"
+    },
+    {
+      "kind": "FuncDef",
+      "target": {
+        "kind": "Ident",
+        "name": "CALC",
+        "span": "13:1 194-198"
+      },
+      "method": "MUL",
+      "params": [],
+      "returnType": "NUMBER",
+      "body": [
+        {
+          "kind": "Assign",
+          "target": {
+            "kind": "Ident",
+            "name": "RIGHT",
+            "span": "16:4 246-251"
+          },
+          "value": {
+            "kind": "SelfCall",
+            "method": "POP",
+            "args": [],
+            "span": "16:13 255-268"
+          },
+          "span": "16:4 246-268"
+        },
+        {
+          "kind": "Assign",
+          "target": {
+            "kind": "Ident",
+            "name": "LEFT",
+            "span": "17:4 272-276"
+          },
+          "value": {
+            "kind": "SelfCall",
+            "method": "POP",
+            "args": [],
+            "span": "17:12 280-293"
+          },
+          "span": "17:4 272-293"
+        },
+        {
+          "kind": "Assign",
+          "target": {
+            "kind": "Ident",
+            "name": "VALUE",
+            "span": "18:4 297-302"
+          },
+          "value": {
+            "kind": "Binary",
+            "op": "*",
+            "left": {
+              "kind": "Ident",
+              "name": "LEFT",
+              "span": "18:13 306-310"
+            },
+            "right": {
+              "kind": "Ident",
+              "name": "RIGHT",
+              "span": "18:20 313-318"
+            },
+            "span": "18:13 306-318"
+          },
+          "span": "18:4 297-318"
+        },
+        {
+          "kind": "CallStmt",
+          "call": {
+            "kind": "SelfCall",
+            "method": "PUSH",
+            "args": [
+              {
+                "kind": "Ident",
+                "name": "VALUE",
+                "span": "19:17 335-340"
+              }
+            ],
+            "span": "19:4 322-341"
+          },
+          "span": "19:4 322-341"
+        },
+        {
+          "kind": "Return",
+          "value": {
+            "kind": "Ident",
+            "name": "VALUE",
+            "span": "20:11 352-357"
+          },
+          "span": "20:4 345-357"
+        }
+      ],
+      "span": "13:1 194-361"
+    },
+    {
+      "kind": "Assign",
+      "target": {
+        "kind": "Ident",
+        "name": "C",
+        "span": "23:1 363-364"
+      },
+      "value": {
+        "kind": "NewInstance",
+        "template": {
+          "kind": "Ident",
+          "name": "CALC",
+          "span": "23:6 368-372"
+        },
+        "span": "23:6 368-374"
+      },
+      "span": "23:1 363-374"
+    },
+    {
+      "kind": "CallStmt",
+      "call": {
+        "kind": "MethodCall",
+        "target": {
+          "kind": "Ident",
+          "name": "C",
+          "span": "24:1 375-376"
+        },
+        "method": "PUSH",
+        "args": [
+          {
+            "kind": "Num",
+            "value": 3,
+            "span": "24:11 385-386"
+          }
+        ],
+        "span": "24:1 375-387"
+      },
+      "span": "24:1 375-387"
+    },
+    {
+      "kind": "CallStmt",
+      "call": {
+        "kind": "MethodCall",
+        "target": {
+          "kind": "Ident",
+          "name": "C",
+          "span": "25:1 388-389"
+        },
+        "method": "PUSH",
+        "args": [
+          {
+            "kind": "Num",
+            "value": 4,
+            "span": "25:11 398-399"
+          }
+        ],
+        "span": "25:1 388-400"
+      },
+      "span": "25:1 388-400"
+    },
+    {
+      "kind": "CallStmt",
+      "call": {
+        "kind": "MethodCall",
+        "target": {
+          "kind": "Ident",
+          "name": "C",
+          "span": "26:1 401-402"
+        },
+        "method": "ADD",
+        "args": [],
+        "span": "26:1 401-411"
+      },
+      "span": "26:1 401-411"
+    },
+    {
+      "kind": "CallStmt",
+      "call": {
+        "kind": "MethodCall",
+        "target": {
+          "kind": "Ident",
+          "name": "C",
+          "span": "27:1 412-413"
+        },
+        "method": "PUSH",
+        "args": [
+          {
+            "kind": "Num",
+            "value": 2,
+            "span": "27:11 422-423"
+          }
+        ],
+        "span": "27:1 412-424"
+      },
+      "span": "27:1 412-424"
+    },
+    {
+      "kind": "Assign",
+      "target": {
+        "kind": "Ident",
+        "name": "RESULT",
+        "span": "28:1 425-431"
+      },
+      "value": {
+        "kind": "MethodCall",
+        "target": {
+          "kind": "Ident",
+          "name": "C",
+          "span": "28:11 435-436"
+        },
+        "method": "MUL",
+        "args": [],
+        "span": "28:11 435-445"
+      },
+      "span": "28:1 425-445"
+    },
+    {
+      "kind": "Print",
+      "value": {
+        "kind": "Ident",
+        "name": "RESULT",
+        "span": "29:7 452-458"
+      },
+      "span": "29:1 446-458"
+    }
+  ],
+  "span": "1:1 0-459"
+}

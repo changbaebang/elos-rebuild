@@ -1,0 +1,215 @@
+{
+  "kind": "Program",
+  "body": [
+    {
+      "kind": "Template",
+      "name": {
+        "kind": "Ident",
+        "name": "TWICE_STACK",
+        "span": "1:1 0-11"
+      },
+      "base": "STACK",
+      "span": "1:1 0-30"
+    },
+    {
+      "kind": "FuncDef",
+      "target": {
+        "kind": "Ident",
+        "name": "TWICE_STACK",
+        "span": "3:1 32-43"
+      },
+      "method": "PUSH",
+      "params": [
+        {
+          "type": "NUMBER",
+          "name": "X",
+          "span": "5:16 85-95"
+        }
+      ],
+      "returnType": "NUMBER",
+      "body": [
+        {
+          "kind": "Assign",
+          "target": {
+            "kind": "Ident",
+            "name": "Y",
+            "span": "7:4 118-119"
+          },
+          "value": {
+            "kind": "Binary",
+            "op": "*",
+            "left": {
+              "kind": "Ident",
+              "name": "X",
+              "span": "7:9 123-124"
+            },
+            "right": {
+              "kind": "Num",
+              "value": 2,
+              "span": "7:13 127-128"
+            },
+            "span": "7:9 123-128"
+          },
+          "span": "7:4 118-128"
+        },
+        {
+          "kind": "CallStmt",
+          "call": {
+            "kind": "BaseCall",
+            "method": "PUSH",
+            "args": [
+              {
+                "kind": "Ident",
+                "name": "Y",
+                "span": "8:17 145-146"
+              }
+            ],
+            "span": "8:4 132-147"
+          },
+          "span": "8:4 132-147"
+        }
+      ],
+      "span": "3:1 32-151"
+    },
+    {
+      "kind": "Assign",
+      "target": {
+        "kind": "Ident",
+        "name": "S",
+        "span": "11:1 153-154"
+      },
+      "value": {
+        "kind": "NewInstance",
+        "template": {
+          "kind": "Ident",
+          "name": "TWICE_STACK",
+          "span": "11:6 158-169"
+        },
+        "span": "11:6 158-171"
+      },
+      "span": "11:1 153-171"
+    },
+    {
+      "kind": "CallStmt",
+      "call": {
+        "kind": "MethodCall",
+        "target": {
+          "kind": "Ident",
+          "name": "S",
+          "span": "12:1 172-173"
+        },
+        "method": "PUSH",
+        "args": [
+          {
+            "kind": "Num",
+            "value": 1,
+            "span": "12:11 182-183"
+          }
+        ],
+        "span": "12:1 172-184"
+      },
+      "span": "12:1 172-184"
+    },
+    {
+      "kind": "CallStmt",
+      "call": {
+        "kind": "MethodCall",
+        "target": {
+          "kind": "Ident",
+          "name": "S",
+          "span": "13:1 185-186"
+        },
+        "method": "PUSH",
+        "args": [
+          {
+            "kind": "Num",
+            "value": 2,
+            "span": "13:11 195-196"
+          }
+        ],
+        "span": "13:1 185-197"
+      },
+      "span": "13:1 185-197"
+    },
+    {
+      "kind": "CallStmt",
+      "call": {
+        "kind": "MethodCall",
+        "target": {
+          "kind": "Ident",
+          "name": "S",
+          "span": "14:1 198-199"
+        },
+        "method": "PUSH",
+        "args": [
+          {
+            "kind": "Num",
+            "value": 3,
+            "span": "14:11 208-209"
+          }
+        ],
+        "span": "14:1 198-210"
+      },
+      "span": "14:1 198-210"
+    },
+    {
+      "kind": "Assign",
+      "target": {
+        "kind": "Ident",
+        "name": "X",
+        "span": "16:1 212-213"
+      },
+      "value": {
+        "kind": "MethodCall",
+        "target": {
+          "kind": "Ident",
+          "name": "S",
+          "span": "16:6 217-218"
+        },
+        "method": "POP",
+        "args": [],
+        "span": "16:6 217-227"
+      },
+      "span": "16:1 212-227"
+    },
+    {
+      "kind": "Print",
+      "value": {
+        "kind": "Ident",
+        "name": "X",
+        "span": "17:7 234-235"
+      },
+      "span": "17:1 228-235"
+    },
+    {
+      "kind": "Assign",
+      "target": {
+        "kind": "Ident",
+        "name": "X",
+        "span": "18:1 236-237"
+      },
+      "value": {
+        "kind": "MethodCall",
+        "target": {
+          "kind": "Ident",
+          "name": "S",
+          "span": "18:6 241-242"
+        },
+        "method": "POP",
+        "args": [],
+        "span": "18:6 241-251"
+      },
+      "span": "18:1 236-251"
+    },
+    {
+      "kind": "Print",
+      "value": {
+        "kind": "Ident",
+        "name": "X",
+        "span": "19:7 258-259"
+      },
+      "span": "19:1 252-259"
+    }
+  ],
+  "span": "1:1 0-260"
+}

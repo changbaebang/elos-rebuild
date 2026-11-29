@@ -1,0 +1,11 @@
+S := STACK()
+S -> PUSH(1)
+S -> PUSH(2)
+S -> PUSH(3)
+
+N := 3
+WHILE : N > 0
+   X := S -> POP()
+   PRINT X
+   N := N - 1
+END

@@ -1,0 +1,19 @@
+TWICE_STACK : TEMPLATE : STACK
+
+TWICE_STACK : FUNC_DEF
+   NAME : PUSH
+   PARAMETER : NUMBER : X
+   RETURN : NUMBER
+   Y := X * 2
+   BASE -> PUSH(Y)
+END
+
+S := TWICE_STACK()
+S -> PUSH(1)
+S -> PUSH(2)
+S -> PUSH(3)
+
+X := S -> POP()
+PRINT X
+X := S -> POP()
+PRINT X

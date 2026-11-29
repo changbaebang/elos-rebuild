@@ -1,0 +1,301 @@
+{
+  "body": [
+    {
+      "kind": "DefineTemplate",
+      "name": "CALC",
+      "span": "1:1 0-23"
+    },
+    {
+      "kind": "DefineMethod",
+      "target": "CALC",
+      "name": "ADD",
+      "params": [],
+      "returnType": "NUMBER",
+      "body": [
+        {
+          "kind": "Declare",
+          "name": "RIGHT",
+          "value": {
+            "kind": "CallMethod",
+            "target": {
+              "kind": "Self",
+              "span": "6:13 86-90"
+            },
+            "name": "POP",
+            "args": [],
+            "span": "6:13 86-99"
+          },
+          "span": "6:4 77-99"
+        },
+        {
+          "kind": "Declare",
+          "name": "LEFT",
+          "value": {
+            "kind": "CallMethod",
+            "target": {
+              "kind": "Self",
+              "span": "7:12 111-115"
+            },
+            "name": "POP",
+            "args": [],
+            "span": "7:12 111-124"
+          },
+          "span": "7:4 103-124"
+        },
+        {
+          "kind": "Declare",
+          "name": "VALUE",
+          "value": {
+            "kind": "Binary",
+            "op": "+",
+            "left": {
+              "kind": "Var",
+              "name": "LEFT",
+              "span": "8:13 137-141"
+            },
+            "right": {
+              "kind": "Var",
+              "name": "RIGHT",
+              "span": "8:20 144-149"
+            },
+            "span": "8:13 137-149"
+          },
+          "span": "8:4 128-149"
+        },
+        {
+          "kind": "Expr",
+          "value": {
+            "kind": "CallMethod",
+            "target": {
+              "kind": "Self",
+              "span": "9:4 153-157"
+            },
+            "name": "PUSH",
+            "args": [
+              {
+                "kind": "Var",
+                "name": "VALUE",
+                "span": "9:17 166-171"
+              }
+            ],
+            "span": "9:4 153-172"
+          },
+          "span": "9:4 153-172"
+        },
+        {
+          "kind": "Return",
+          "value": {
+            "kind": "Var",
+            "name": "VALUE",
+            "span": "10:11 183-188"
+          },
+          "span": "10:4 176-188"
+        }
+      ],
+      "span": "3:1 25-192"
+    },
+    {
+      "kind": "DefineMethod",
+      "target": "CALC",
+      "name": "MUL",
+      "params": [],
+      "returnType": "NUMBER",
+      "body": [
+        {
+          "kind": "Declare",
+          "name": "RIGHT",
+          "value": {
+            "kind": "CallMethod",
+            "target": {
+              "kind": "Self",
+              "span": "16:13 255-259"
+            },
+            "name": "POP",
+            "args": [],
+            "span": "16:13 255-268"
+          },
+          "span": "16:4 246-268"
+        },
+        {
+          "kind": "Declare",
+          "name": "LEFT",
+          "value": {
+            "kind": "CallMethod",
+            "target": {
+              "kind": "Self",
+              "span": "17:12 280-284"
+            },
+            "name": "POP",
+            "args": [],
+            "span": "17:12 280-293"
+          },
+          "span": "17:4 272-293"
+        },
+        {
+          "kind": "Declare",
+          "name": "VALUE",
+          "value": {
+            "kind": "Binary",
+            "op": "*",
+            "left": {
+              "kind": "Var",
+              "name": "LEFT",
+              "span": "18:13 306-310"
+            },
+            "right": {
+              "kind": "Var",
+              "name": "RIGHT",
+              "span": "18:20 313-318"
+            },
+            "span": "18:13 306-318"
+          },
+          "span": "18:4 297-318"
+        },
+        {
+          "kind": "Expr",
+          "value": {
+            "kind": "CallMethod",
+            "target": {
+              "kind": "Self",
+              "span": "19:4 322-326"
+            },
+            "name": "PUSH",
+            "args": [
+              {
+                "kind": "Var",
+                "name": "VALUE",
+                "span": "19:17 335-340"
+              }
+            ],
+            "span": "19:4 322-341"
+          },
+          "span": "19:4 322-341"
+        },
+        {
+          "kind": "Return",
+          "value": {
+            "kind": "Var",
+            "name": "VALUE",
+            "span": "20:11 352-357"
+          },
+          "span": "20:4 345-357"
+        }
+      ],
+      "span": "13:1 194-361"
+    },
+    {
+      "kind": "Declare",
+      "name": "C",
+      "value": {
+        "kind": "NewInstance",
+        "template": "CALC",
+        "span": "23:6 368-374"
+      },
+      "span": "23:1 363-374"
+    },
+    {
+      "kind": "Expr",
+      "value": {
+        "kind": "CallMethod",
+        "target": {
+          "kind": "Var",
+          "name": "C",
+          "span": "24:1 375-376"
+        },
+        "name": "PUSH",
+        "args": [
+          {
+            "kind": "Num",
+            "value": 3,
+            "span": "24:11 385-386"
+          }
+        ],
+        "span": "24:1 375-387"
+      },
+      "span": "24:1 375-387"
+    },
+    {
+      "kind": "Expr",
+      "value": {
+        "kind": "CallMethod",
+        "target": {
+          "kind": "Var",
+          "name": "C",
+          "span": "25:1 388-389"
+        },
+        "name": "PUSH",
+        "args": [
+          {
+            "kind": "Num",
+            "value": 4,
+            "span": "25:11 398-399"
+          }
+        ],
+        "span": "25:1 388-400"
+      },
+      "span": "25:1 388-400"
+    },
+    {
+      "kind": "Expr",
+      "value": {
+        "kind": "CallMethod",
+        "target": {
+          "kind": "Var",
+          "name": "C",
+          "span": "26:1 401-402"
+        },
+        "name": "ADD",
+        "args": [],
+        "span": "26:1 401-411"
+      },
+      "span": "26:1 401-411"
+    },
+    {
+      "kind": "Expr",
+      "value": {
+        "kind": "CallMethod",
+        "target": {
+          "kind": "Var",
+          "name": "C",
+          "span": "27:1 412-413"
+        },
+        "name": "PUSH",
+        "args": [
+          {
+            "kind": "Num",
+            "value": 2,
+            "span": "27:11 422-423"
+          }
+        ],
+        "span": "27:1 412-424"
+      },
+      "span": "27:1 412-424"
+    },
+    {
+      "kind": "Declare",
+      "name": "RESULT",
+      "value": {
+        "kind": "CallMethod",
+        "target": {
+          "kind": "Var",
+          "name": "C",
+          "span": "28:11 435-436"
+        },
+        "name": "MUL",
+        "args": [],
+        "span": "28:11 435-445"
+      },
+      "span": "28:1 425-445"
+    },
+    {
+      "kind": "Print",
+      "value": {
+        "kind": "Var",
+        "name": "RESULT",
+        "span": "29:7 452-458"
+      },
+      "span": "29:1 446-458"
+    }
+  ],
+  "span": "1:1 0-459"
+}

@@ -1,0 +1,398 @@
+{
+  "body": [
+    {
+      "kind": "DefineTemplate",
+      "name": "MAX_STACK",
+      "span": "1:1 0-28"
+    },
+    {
+      "kind": "InitField",
+      "template": "MAX_STACK",
+      "field": "CURRENT",
+      "value": {
+        "kind": "Num",
+        "value": 0,
+        "span": "2:22 50-51"
+      },
+      "span": "2:1 29-51"
+    },
+    {
+      "kind": "InitField",
+      "template": "MAX_STACK",
+      "field": "OLD_MAXES",
+      "value": {
+        "kind": "NewStack",
+        "init": null,
+        "span": "3:24 75-82"
+      },
+      "span": "3:1 52-82"
+    },
+    {
+      "kind": "DefineMethod",
+      "target": "MAX_STACK",
+      "name": "PUSH",
+      "params": [
+        {
+          "name": "X",
+          "type": "NUMBER",
+          "span": "7:16 135-145"
+        }
+      ],
+      "returnType": "NUMBER",
+      "body": [
+        {
+          "kind": "Declare",
+          "name": "HISTORY",
+          "value": {
+            "kind": "Field",
+            "name": "OLD_MAXES",
+            "span": "9:15 179-193"
+          },
+          "span": "9:4 168-193"
+        },
+        {
+          "kind": "Declare",
+          "name": "OLD",
+          "value": {
+            "kind": "Field",
+            "name": "CURRENT",
+            "span": "10:11 204-216"
+          },
+          "span": "10:4 197-216"
+        },
+        {
+          "kind": "Expr",
+          "value": {
+            "kind": "CallMethod",
+            "target": {
+              "kind": "Var",
+              "name": "HISTORY",
+              "span": "11:4 220-227"
+            },
+            "name": "PUSH",
+            "args": [
+              {
+                "kind": "Var",
+                "name": "OLD",
+                "span": "11:20 236-239"
+              }
+            ],
+            "span": "11:4 220-240"
+          },
+          "span": "11:4 220-240"
+        },
+        {
+          "kind": "Expr",
+          "value": {
+            "kind": "CallMethod",
+            "target": {
+              "kind": "Base",
+              "span": "12:4 244-248"
+            },
+            "name": "PUSH",
+            "args": [
+              {
+                "kind": "Var",
+                "name": "X",
+                "span": "12:17 257-258"
+              }
+            ],
+            "span": "12:4 244-259"
+          },
+          "span": "12:4 244-259"
+        },
+        {
+          "kind": "If",
+          "branches": [
+            {
+              "cond": {
+                "kind": "Binary",
+                "op": ">",
+                "left": {
+                  "kind": "Var",
+                  "name": "X",
+                  "span": "13:9 268-269"
+                },
+                "right": {
+                  "kind": "Field",
+                  "name": "CURRENT",
+                  "span": "13:13 272-284"
+                },
+                "span": "13:9 268-284"
+              },
+              "body": [
+                {
+                  "kind": "SetField",
+                  "name": "CURRENT",
+                  "value": {
+                    "kind": "Var",
+                    "name": "X",
+                    "span": "14:23 307-308"
+                  },
+                  "span": "14:7 291-308"
+                }
+              ],
+              "span": "13:4 263-308"
+            }
+          ],
+          "otherwise": null,
+          "span": "13:4 263-315"
+        }
+      ],
+      "span": "5:1 84-319"
+    },
+    {
+      "kind": "DefineMethod",
+      "target": "MAX_STACK",
+      "name": "POP",
+      "params": [],
+      "returnType": "NUMBER",
+      "body": [
+        {
+          "kind": "Declare",
+          "name": "X",
+          "value": {
+            "kind": "CallMethod",
+            "target": {
+              "kind": "Base",
+              "span": "21:9 383-387"
+            },
+            "name": "POP",
+            "args": [],
+            "span": "21:9 383-396"
+          },
+          "span": "21:4 378-396"
+        },
+        {
+          "kind": "Declare",
+          "name": "HISTORY",
+          "value": {
+            "kind": "Field",
+            "name": "OLD_MAXES",
+            "span": "22:15 411-425"
+          },
+          "span": "22:4 400-425"
+        },
+        {
+          "kind": "Declare",
+          "name": "OLD",
+          "value": {
+            "kind": "CallMethod",
+            "target": {
+              "kind": "Var",
+              "name": "HISTORY",
+              "span": "23:11 436-443"
+            },
+            "name": "POP",
+            "args": [],
+            "span": "23:11 436-452"
+          },
+          "span": "23:4 429-452"
+        },
+        {
+          "kind": "SetField",
+          "name": "CURRENT",
+          "value": {
+            "kind": "Var",
+            "name": "OLD",
+            "span": "24:20 472-475"
+          },
+          "span": "24:4 456-475"
+        },
+        {
+          "kind": "Return",
+          "value": {
+            "kind": "Var",
+            "name": "X",
+            "span": "25:11 486-487"
+          },
+          "span": "25:4 479-487"
+        }
+      ],
+      "span": "18:1 321-491"
+    },
+    {
+      "kind": "DefineMethod",
+      "target": "MAX_STACK",
+      "name": "GET_MAX",
+      "params": [],
+      "returnType": "NUMBER",
+      "body": [
+        {
+          "kind": "Declare",
+          "name": "M",
+          "value": {
+            "kind": "Field",
+            "name": "CURRENT",
+            "span": "31:9 559-571"
+          },
+          "span": "31:4 554-571"
+        },
+        {
+          "kind": "Return",
+          "value": {
+            "kind": "Var",
+            "name": "M",
+            "span": "32:11 582-583"
+          },
+          "span": "32:4 575-583"
+        }
+      ],
+      "span": "28:1 493-587"
+    },
+    {
+      "kind": "Declare",
+      "name": "S",
+      "value": {
+        "kind": "NewInstance",
+        "template": "MAX_STACK",
+        "span": "35:6 594-605"
+      },
+      "span": "35:1 589-605"
+    },
+    {
+      "kind": "Expr",
+      "value": {
+        "kind": "CallMethod",
+        "target": {
+          "kind": "Var",
+          "name": "S",
+          "span": "36:1 606-607"
+        },
+        "name": "PUSH",
+        "args": [
+          {
+            "kind": "Num",
+            "value": 3,
+            "span": "36:11 616-617"
+          }
+        ],
+        "span": "36:1 606-618"
+      },
+      "span": "36:1 606-618"
+    },
+    {
+      "kind": "Expr",
+      "value": {
+        "kind": "CallMethod",
+        "target": {
+          "kind": "Var",
+          "name": "S",
+          "span": "37:1 619-620"
+        },
+        "name": "PUSH",
+        "args": [
+          {
+            "kind": "Num",
+            "value": 9,
+            "span": "37:11 629-630"
+          }
+        ],
+        "span": "37:1 619-631"
+      },
+      "span": "37:1 619-631"
+    },
+    {
+      "kind": "Expr",
+      "value": {
+        "kind": "CallMethod",
+        "target": {
+          "kind": "Var",
+          "name": "S",
+          "span": "38:1 632-633"
+        },
+        "name": "PUSH",
+        "args": [
+          {
+            "kind": "Num",
+            "value": 5,
+            "span": "38:11 642-643"
+          }
+        ],
+        "span": "38:1 632-644"
+      },
+      "span": "38:1 632-644"
+    },
+    {
+      "kind": "Declare",
+      "name": "M",
+      "value": {
+        "kind": "CallMethod",
+        "target": {
+          "kind": "Var",
+          "name": "S",
+          "span": "39:6 650-651"
+        },
+        "name": "GET_MAX",
+        "args": [],
+        "span": "39:6 650-664"
+      },
+      "span": "39:1 645-664"
+    },
+    {
+      "kind": "Print",
+      "value": {
+        "kind": "Var",
+        "name": "M",
+        "span": "40:7 671-672"
+      },
+      "span": "40:1 665-672"
+    },
+    {
+      "kind": "Expr",
+      "value": {
+        "kind": "CallMethod",
+        "target": {
+          "kind": "Var",
+          "name": "S",
+          "span": "42:1 674-675"
+        },
+        "name": "POP",
+        "args": [],
+        "span": "42:1 674-684"
+      },
+      "span": "42:1 674-684"
+    },
+    {
+      "kind": "Expr",
+      "value": {
+        "kind": "CallMethod",
+        "target": {
+          "kind": "Var",
+          "name": "S",
+          "span": "43:1 685-686"
+        },
+        "name": "POP",
+        "args": [],
+        "span": "43:1 685-695"
+      },
+      "span": "43:1 685-695"
+    },
+    {
+      "kind": "Assign",
+      "name": "M",
+      "value": {
+        "kind": "CallMethod",
+        "target": {
+          "kind": "Var",
+          "name": "S",
+          "span": "44:6 701-702"
+        },
+        "name": "GET_MAX",
+        "args": [],
+        "span": "44:6 701-715"
+      },
+      "span": "44:1 696-715"
+    },
+    {
+      "kind": "Print",
+      "value": {
+        "kind": "Var",
+        "name": "M",
+        "span": "45:7 722-723"
+      },
+      "span": "45:1 716-723"
+    }
+  ],
+  "span": "1:1 0-724"
+}
