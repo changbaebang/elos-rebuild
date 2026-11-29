@@ -146,13 +146,13 @@ factor        = IDENT | NUMBER_LIT | "SELF" , "." , IDENT | "(" , expr , ")" ;
 | ---- | -- | ---------- |
 | `X := 3 + 4` | 대입. 처음이면 선언 | `var X = 3 + 4;` 그다음부터 `X = ...;` |
 | `A := STACK()`, `A := STACK(X)` | 빈 스택, X를 담고 시작하는 스택 | `__elos.stack()`, `__elos.stack(X)` |
-| `A -> PUSH(1)`, `X := A -> POP()` | 넣기, 꺼내기 | `__elos.at(줄, 칸, A).PUSH(1)` |
+| `A -> PUSH(1)`, `X := A -> POP()` | 넣기, 꺼내기 | `__elos.at(줄, 칸, A, "PUSH").PUSH(1)` |
 | `S : TEMPLATE : STACK` | 스택의 설계도 | `var S = __elos.template("S");` |
 | `S.TOTAL := 0` | 설계도의 처음 값 | `S.$TOTAL = 0;` |
 | `A := S()` | 설계도로 빈 스택을 만들고 처음 값을 복사 | `__elos.create(S)` |
 | `S : FUNC_DEF` … `END` | 설계도나 스택에 메서드 붙이기 | `S.PUSH = function (X) { ... };` |
-| `B := A -> SUM(N1, N2)` | 메서드 호출 | `A.SUM(N1, N2)` |
-| `SELF -> F(Y)` | 자기 메서드 | `this.F(Y)` |
+| `B := A -> SUM(N1, N2)` | 메서드 호출 | `__elos.at(줄, 칸, A, "SUM").SUM(N1, N2)` |
+| `SELF -> F(Y)` | 자기 메서드 | `__elos.at(줄, 칸, this, "F").F(Y)` |
 | `BASE -> PUSH(X)`, `BASE -> POP()` | 다시 정의하기 전의 동작 | `__elos.push(this, X, 줄, 칸)`, `__elos.pop(this, 줄, 칸)` |
 | `SELF.TOTAL` | 자기 인스턴스의 값 | `this.$TOTAL` |
 | `X := TOP` | 자기 맨 위 값 | `__elos.top(this, 줄, 칸)` |
@@ -165,11 +165,12 @@ factor        = IDENT | NUMBER_LIT | "SELF" , "." , IDENT | "(" , expr , ")" ;
 - 스코프는 프로그램과 메서드 두 가지다. `IF`, `WHILE` 블록은 스코프를 만들지 않는다. 메서드 안에서 바깥과 같은 이름에 대입하면 새 지역 변수가 된다.
 - `SELF`, `BASE`, `TOP`, `RETURN`은 메서드 안에서, `BREAK`, `CONTINUE`는 반복 안에서만 쓴다.
 - 변수 이름으로 JavaScript 예약어, `arguments`, `eval`, `__elos`는 쓸 수 없다.
+- 읽는 이름은 그 스코프나 바깥 스코프 어딘가에서 대입해야 한다. 한 번도 대입하지 않은 이름은 컴파일 오류다.
 - 설계도에는 값을 넣거나 메서드를 부를 수 없다. 설계도 선언, 처음 값, 설계도 메서드는 블록 밖에, 첫 인스턴스를 만드는 줄보다 앞에 쓴다.
 - `SELF.이름`은 그 설계도에 처음 값이 있어야 한다. 메서드 밖에서는 인스턴스의 값을 읽거나 쓸 수 없다.
 - 처음 값이 `STACK()`이면 인스턴스마다 새로 만든다.
 - `PUSH`, `POP`이라는 메서드를 정의하면 기본 동작을 다시 정의한다. `BASE`는 이 두 가지만 부른다.
-- 빈 스택의 `POP`, `TOP`과 값 없는 `PUSH`는 줄 번호가 있는 실행 오류다.
+- 빈 스택의 `POP`, `TOP`, 값 없는 `PUSH`, 없는 메서드 호출, 스택이 아닌 값의 호출은 줄과 칸이 있는 실행 오류다.
 - `PRINT`는 스택을 `STACK(1, 2, 3)`처럼, 설계도의 인스턴스를 `SUM_STACK(1, 2, 3)`처럼 보인다. 오른쪽이 맨 위다.
 
 생성한 JavaScript는 `"use strict"`, 런타임 `__elos`, 사용자 코드를 감싼 함수 순서다. 외부 모듈을 불러오지 않는다.

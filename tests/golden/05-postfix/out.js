@@ -58,7 +58,14 @@ const __elos = (() => {
       }
       return made;
     },
-    at(line, column, target) {
+    at(line, column, target, name) {
+      if (typeof target !== "object") {
+        const found = target === undefined ? "nothing" : typeof target === "string" ? JSON.stringify(target) : target;
+        throw new Error(`${line}:${column} run: expected a stack, found ${found}`);
+      }
+      if (typeof target[name] !== "function") {
+        throw new Error(`${line}:${column} run: expected a method named ${name}, found none`);
+      }
       position = [line, column];
       return target;
     },
@@ -78,24 +85,24 @@ const __elos = (() => {
 (function () {
   var CALC = __elos.template("CALC");
   CALC.ADD = function () {
-    var RIGHT = __elos.at(6, 13, this).POP();
-    var LEFT = __elos.at(7, 12, this).POP();
+    var RIGHT = __elos.at(6, 13, this, "POP").POP();
+    var LEFT = __elos.at(7, 12, this, "POP").POP();
     var VALUE = LEFT + RIGHT;
-    __elos.at(9, 4, this).PUSH(VALUE);
+    __elos.at(9, 4, this, "PUSH").PUSH(VALUE);
     return VALUE;
   };
   CALC.MUL = function () {
-    var RIGHT = __elos.at(16, 13, this).POP();
-    var LEFT = __elos.at(17, 12, this).POP();
+    var RIGHT = __elos.at(16, 13, this, "POP").POP();
+    var LEFT = __elos.at(17, 12, this, "POP").POP();
     var VALUE = LEFT * RIGHT;
-    __elos.at(19, 4, this).PUSH(VALUE);
+    __elos.at(19, 4, this, "PUSH").PUSH(VALUE);
     return VALUE;
   };
   var C = __elos.create(CALC);
-  __elos.at(24, 1, C).PUSH(3);
-  __elos.at(25, 1, C).PUSH(4);
-  C.ADD();
-  __elos.at(27, 1, C).PUSH(2);
-  var RESULT = C.MUL();
+  __elos.at(24, 1, C, "PUSH").PUSH(3);
+  __elos.at(25, 1, C, "PUSH").PUSH(4);
+  __elos.at(26, 1, C, "ADD").ADD();
+  __elos.at(27, 1, C, "PUSH").PUSH(2);
+  var RESULT = __elos.at(28, 11, C, "MUL").MUL();
   __elos.print(RESULT);
 })();

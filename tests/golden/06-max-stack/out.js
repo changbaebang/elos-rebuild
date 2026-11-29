@@ -58,7 +58,14 @@ const __elos = (() => {
       }
       return made;
     },
-    at(line, column, target) {
+    at(line, column, target, name) {
+      if (typeof target !== "object") {
+        const found = target === undefined ? "nothing" : typeof target === "string" ? JSON.stringify(target) : target;
+        throw new Error(`${line}:${column} run: expected a stack, found ${found}`);
+      }
+      if (typeof target[name] !== "function") {
+        throw new Error(`${line}:${column} run: expected a method named ${name}, found none`);
+      }
       position = [line, column];
       return target;
     },
@@ -82,7 +89,7 @@ const __elos = (() => {
   MAX_STACK.PUSH = function (X) {
     var HISTORY = this.$OLD_MAXES;
     var OLD = this.$CURRENT;
-    __elos.at(11, 4, HISTORY).PUSH(OLD);
+    __elos.at(11, 4, HISTORY, "PUSH").PUSH(OLD);
     __elos.push(this, X, 12, 4);
     if (X > this.$CURRENT) {
       this.$CURRENT = X;
@@ -91,7 +98,7 @@ const __elos = (() => {
   MAX_STACK.POP = function () {
     var X = __elos.pop(this, 21, 9);
     var HISTORY = this.$OLD_MAXES;
-    var OLD = __elos.at(23, 11, HISTORY).POP();
+    var OLD = __elos.at(23, 11, HISTORY, "POP").POP();
     this.$CURRENT = OLD;
     return X;
   };
@@ -100,13 +107,13 @@ const __elos = (() => {
     return M;
   };
   var S = __elos.create(MAX_STACK);
-  __elos.at(36, 1, S).PUSH(3);
-  __elos.at(37, 1, S).PUSH(9);
-  __elos.at(38, 1, S).PUSH(5);
-  var M = S.GET_MAX();
+  __elos.at(36, 1, S, "PUSH").PUSH(3);
+  __elos.at(37, 1, S, "PUSH").PUSH(9);
+  __elos.at(38, 1, S, "PUSH").PUSH(5);
+  var M = __elos.at(39, 6, S, "GET_MAX").GET_MAX();
   __elos.print(M);
-  __elos.at(42, 1, S).POP();
-  __elos.at(43, 1, S).POP();
-  M = S.GET_MAX();
+  __elos.at(42, 1, S, "POP").POP();
+  __elos.at(43, 1, S, "POP").POP();
+  M = __elos.at(44, 6, S, "GET_MAX").GET_MAX();
   __elos.print(M);
 })();

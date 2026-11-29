@@ -58,7 +58,14 @@ const __elos = (() => {
       }
       return made;
     },
-    at(line, column, target) {
+    at(line, column, target, name) {
+      if (typeof target !== "object") {
+        const found = target === undefined ? "nothing" : typeof target === "string" ? JSON.stringify(target) : target;
+        throw new Error(`${line}:${column} run: expected a stack, found ${found}`);
+      }
+      if (typeof target[name] !== "function") {
+        throw new Error(`${line}:${column} run: expected a method named ${name}, found none`);
+      }
       position = [line, column];
       return target;
     },
@@ -83,6 +90,6 @@ const __elos = (() => {
   };
   var N1 = 4;
   var N2 = 6;
-  var B = A.SUM(N1, N2);
+  var B = __elos.at(15, 6, A, "SUM").SUM(N1, N2);
   __elos.print(B);
 })();

@@ -58,7 +58,14 @@ const __elos = (() => {
       }
       return made;
     },
-    at(line, column, target) {
+    at(line, column, target, name) {
+      if (typeof target !== "object") {
+        const found = target === undefined ? "nothing" : typeof target === "string" ? JSON.stringify(target) : target;
+        throw new Error(`${line}:${column} run: expected a stack, found ${found}`);
+      }
+      if (typeof target[name] !== "function") {
+        throw new Error(`${line}:${column} run: expected a method named ${name}, found none`);
+      }
       position = [line, column];
       return target;
     },
@@ -93,16 +100,16 @@ const __elos = (() => {
   };
   var A = __elos.create(SUM_STACK);
   var B = __elos.create(SUM_STACK);
-  __elos.at(30, 1, A).PUSH(1);
-  __elos.at(31, 1, A).PUSH(2);
-  __elos.at(32, 1, A).PUSH(3);
-  __elos.at(33, 1, B).PUSH(10);
-  var R = A.GET_SUM();
+  __elos.at(30, 1, A, "PUSH").PUSH(1);
+  __elos.at(31, 1, A, "PUSH").PUSH(2);
+  __elos.at(32, 1, A, "PUSH").PUSH(3);
+  __elos.at(33, 1, B, "PUSH").PUSH(10);
+  var R = __elos.at(35, 6, A, "GET_SUM").GET_SUM();
   __elos.print(R);
-  R = B.GET_SUM();
+  R = __elos.at(37, 6, B, "GET_SUM").GET_SUM();
   __elos.print(R);
-  var X = __elos.at(40, 6, A).POP();
+  var X = __elos.at(40, 6, A, "POP").POP();
   __elos.print(X);
-  R = A.GET_SUM();
+  R = __elos.at(42, 6, A, "GET_SUM").GET_SUM();
   __elos.print(R);
 })();

@@ -175,7 +175,7 @@ function bindings(body: IrStmt[]): string[] {
 describe("lowering scopes", () => {
   const lowered = (source: string) => bindings(lower(parse(lex(source))).body);
   const method = (body: string) =>
-    `A : FUNC_DEF\n NAME : F\n PARAMETER : NUMBER : P\n RETURN : NUMBER\n${body}END\n`;
+    `A := STACK()\nA : FUNC_DEF\n NAME : F\n PARAMETER : NUMBER : P\n RETURN : NUMBER\n${body}END\n`;
 
   test("the first assignment declares and later ones assign", () => {
     expect(lowered("X := 1\nX := 2\n")).toEqual(["Declare X", "Assign X"]);
@@ -193,6 +193,7 @@ describe("lowering scopes", () => {
   test("a method has its own scope in which parameters are already declared", () => {
     expect(lowered(`X := 1\n${method(" X := 2\n P := 3\n X := 4\n")}X := 5\n`)).toEqual([
       "Declare X",
+      "Declare A",
       "[Declare X, Assign P, Assign X]",
       "Assign X",
     ]);
@@ -363,8 +364,9 @@ describe("command line", () => {
   });
 
   test("a run time error ends with its message and no stack trace", () => {
-    withFile("PRINT Z\n", (file) => {
-      expect(elos("run", file)).toEqual({ exitCode: 1, stdout: "", stderr: "Z is not defined\n" });
+    withFile("A := STACK()\nA -> PEEK()\n", (file) => {
+      const stderr = "2:1 run: expected a method named PEEK, found none\n";
+      expect(elos("run", file)).toEqual({ exitCode: 1, stdout: "", stderr });
     });
   });
 
@@ -452,8 +454,8 @@ describe("stacks and templates", () => {
         "    return X;",
         "  };",
         "  var A = __elos.create(S);",
-        "  __elos.at(21, 1, A).PUSH(1);",
-        "  var Y = __elos.at(22, 6, A).POP();",
+        '  __elos.at(21, 1, A, "PUSH").PUSH(1);',
+        '  var Y = __elos.at(22, 6, A, "POP").POP();',
         "})();",
         "",
       ].join("\n"),

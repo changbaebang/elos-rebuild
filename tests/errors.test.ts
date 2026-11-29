@@ -14,24 +14,24 @@ const lowerErrors = [
   ["TOP outside a method", "X := TOP\n", '1:6 lower: expected a method around it, found "TOP"'],
   ["RETURN outside a method", "RETURN X\n", '1:1 lower: expected a method around it, found "RETURN"'],
   ["BREAK outside a loop", "BREAK\n", '1:1 lower: expected a loop around it, found "BREAK"'],
-  ["CONTINUE in an IF outside a loop", "IF : A = 1\n   CONTINUE\nEND\n", '2:4 lower: expected a loop around it, found "CONTINUE"'],
+  ["CONTINUE in an IF outside a loop", "IF : 1 = 1\n   CONTINUE\nEND\n", '2:4 lower: expected a loop around it, found "CONTINUE"'],
   [
     "BREAK in a method that is inside a loop",
-    `WHILE : A = 1\n${method("N", "   BREAK\n")}END\n`,
-    '6:4 lower: expected a loop around it, found "BREAK"',
+    `A := STACK()\nWHILE : 1 = 1\n${method("N", "   BREAK\n")}END\n`,
+    '7:4 lower: expected a loop around it, found "BREAK"',
   ],
   ["a reserved variable name", "let := 1\n", '1:1 lower: expected a name JavaScript allows, found "let"'],
   ["a reserved name that is only read", "PRINT this\n", '1:7 lower: expected a name JavaScript allows, found "this"'],
   [
     "the runtime's name as a parameter",
-    method("__elos", "   RETURN X\n"),
-    '3:25 lower: expected a name JavaScript allows, found "__elos"',
+    `A := STACK()\n${method("__elos", "   PRINT __elos\n")}`,
+    '4:25 lower: expected a name JavaScript allows, found "__elos"',
   ],
-  ["__proto__ as a method name", "A -> __proto__(X)\n", '1:1 lower: expected a name JavaScript allows, found "__proto__"'],
+  ["__proto__ as a method name", "A := STACK()\nA -> __proto__(A)\n", '2:1 lower: expected a name JavaScript allows, found "__proto__"'],
   [
     "a parameter name used twice",
-    method("N , NUMBER : N", "   RETURN N\n"),
-    '3:38 lower: expected a new parameter name, found "N"',
+    `A := STACK()\n${method("N , NUMBER : N", "   RETURN N\n")}`,
+    '4:38 lower: expected a new parameter name, found "N"',
   ],
   ["a template used as a stack", "S : TEMPLATE : STACK\nS -> PUSH(1)\n", '2:1 lower: expected an instance, found "S"'],
   ["an instance made from a plain stack", "A := STACK()\nB := A()\n", '2:6 lower: expected a template, found "A"'],
@@ -57,10 +57,21 @@ const lowerErrors = [
   ["a first value after the first instance", "S : TEMPLATE : STACK\nA := S()\nS.N := 0\n", '3:1 lower: expected it before the first S(), found "S.N"'],
   [
     "BASE with another method",
-    "A : FUNC_DEF\n NAME : F\n RETURN : NUMBER\n BASE -> GET()\nEND\n",
-    '4:2 lower: expected PUSH or POP, found "GET"',
+    "A := STACK()\nA : FUNC_DEF\n NAME : F\n RETURN : NUMBER\n BASE -> GET()\nEND\n",
+    '5:2 lower: expected PUSH or POP, found "GET"',
   ],
   ["BASE outside a method", "BASE -> POP()\n", '1:1 lower: expected a method around it, found "BASE"'],
+  ["reading a name that is never assigned", "PRINT Z\n", '1:7 lower: expected an assigned name, found "Z"'],
+  [
+    "a method on a name that is never assigned",
+    "Q : FUNC_DEF\n NAME : F\n RETURN : NUMBER\n PRINT Q\nEND\n",
+    '1:1 lower: expected an assigned name, found "Q"',
+  ],
+  [
+    "reading a method's own variable outside it",
+    `A := STACK()\n${method("N", "   Y := N\n")}PRINT Y\n`,
+    '8:7 lower: expected an assigned name, found "Y"',
+  ],
 ] as const;
 
 for (const [name, source, message] of lowerErrors) {
@@ -90,13 +101,27 @@ test.each([
     "5:7 run: expected a value on the stack, found an empty stack",
   ],
   ["PUSH without a value", "A := STACK()\nA -> PUSH()\n", "2:1 run: expected a value to push, found nothing"],
+  ["a method that does not exist", "A := STACK()\nA -> PUSH(1)\nX := A -> PEEK()\n", "3:6 run: expected a method named PEEK, found none"],
+  [
+    "a misspelled SELF call",
+    "A := STACK()\nA : FUNC_DEF\n NAME : F\n RETURN : NUMBER\n SELF -> NOPE()\nEND\nA -> F()\n",
+    "5:2 run: expected a method named NOPE, found none",
+  ],
+  ["a method call on a number", "X := 1\nX -> PUSH(1)\n", "2:1 run: expected a stack, found 1"],
+  ["a method call on a string", 'S := "a"\nS -> F()\n', '2:1 run: expected a stack, found "a"'],
+  ["a method call before the stack is made", "X -> PUSH(1)\nX := STACK()\n", "1:1 run: expected a stack, found nothing"],
 ])("%s stops the run and says where", (_, source, message) => {
   const { js } = generate(lower(parse(lex(source))), false);
   expect(() => new Function(js)()).toThrow(message);
 });
 
 test("a method name may be a JavaScript reserved word", () => {
-  expect(() => lower(parse(lex("A -> new(X)\n")))).not.toThrow();
+  expect(() => lower(parse(lex("A := STACK()\nA -> new(A)\n")))).not.toThrow();
+});
+
+test("a method may read an outer name that is assigned further down", () => {
+  const source = "A := STACK()\nA : FUNC_DEF\n NAME : F\n RETURN : NUMBER\n X := LATER\n RETURN X\nEND\nLATER := 1\nY := A -> F()\n";
+  expect(() => new Function(generate(lower(parse(lex(source))), false).js)()).not.toThrow();
 });
 
 const parseErrors = [

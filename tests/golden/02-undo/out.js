@@ -58,7 +58,14 @@ const __elos = (() => {
       }
       return made;
     },
-    at(line, column, target) {
+    at(line, column, target, name) {
+      if (typeof target !== "object") {
+        const found = target === undefined ? "nothing" : typeof target === "string" ? JSON.stringify(target) : target;
+        throw new Error(`${line}:${column} run: expected a stack, found ${found}`);
+      }
+      if (typeof target[name] !== "function") {
+        throw new Error(`${line}:${column} run: expected a method named ${name}, found none`);
+      }
       position = [line, column];
       return target;
     },
@@ -78,16 +85,16 @@ const __elos = (() => {
 (function () {
   var DONE = __elos.stack();
   var UNDONE = __elos.stack();
-  __elos.at(4, 1, DONE).PUSH(10);
-  __elos.at(5, 1, DONE).PUSH(20);
-  __elos.at(6, 1, DONE).PUSH(30);
-  var X = __elos.at(8, 6, DONE).POP();
-  __elos.at(9, 1, UNDONE).PUSH(X);
+  __elos.at(4, 1, DONE, "PUSH").PUSH(10);
+  __elos.at(5, 1, DONE, "PUSH").PUSH(20);
+  __elos.at(6, 1, DONE, "PUSH").PUSH(30);
+  var X = __elos.at(8, 6, DONE, "POP").POP();
+  __elos.at(9, 1, UNDONE, "PUSH").PUSH(X);
   __elos.print(X);
-  X = __elos.at(12, 6, DONE).POP();
-  __elos.at(13, 1, UNDONE).PUSH(X);
+  X = __elos.at(12, 6, DONE, "POP").POP();
+  __elos.at(13, 1, UNDONE, "PUSH").PUSH(X);
   __elos.print(X);
-  X = __elos.at(16, 6, UNDONE).POP();
-  __elos.at(17, 1, DONE).PUSH(X);
+  X = __elos.at(16, 6, UNDONE, "POP").POP();
+  __elos.at(17, 1, DONE, "PUSH").PUSH(X);
   __elos.print(X);
 })();

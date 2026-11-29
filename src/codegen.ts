@@ -158,9 +158,9 @@ function expression(expr: IrExpr): string {
           : `__elos.pop(this, ${line}, ${column})`;
       }
       const target = expr.target.kind === "Self" ? "this" : expr.target.name;
-      // The built-in PUSH and POP report errors, so their calls leave their position behind (D-54).
-      const placed = expr.name === "PUSH" || expr.name === "POP" ? `__elos.at(${line}, ${column}, ${target})` : target;
-      return `${placed}.${expr.name}(${args.join(", ")})`;
+      // Every call is checked, so that a mistake is reported where it was written (D-54, D-55).
+      const checked = `__elos.at(${line}, ${column}, ${target}, ${JSON.stringify(expr.name)})`;
+      return `${checked}.${expr.name}(${args.join(", ")})`;
     }
     case "Binary": {
       const { js, precedence } = OPERATORS[expr.op]!;

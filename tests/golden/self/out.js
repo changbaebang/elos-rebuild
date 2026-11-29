@@ -58,7 +58,14 @@ const __elos = (() => {
       }
       return made;
     },
-    at(line, column, target) {
+    at(line, column, target, name) {
+      if (typeof target !== "object") {
+        const found = target === undefined ? "nothing" : typeof target === "string" ? JSON.stringify(target) : target;
+        throw new Error(`${line}:${column} run: expected a stack, found ${found}`);
+      }
+      if (typeof target[name] !== "function") {
+        throw new Error(`${line}:${column} run: expected a method named ${name}, found none`);
+      }
       position = [line, column];
       return target;
     },
@@ -79,8 +86,8 @@ const __elos = (() => {
   var A = __elos.stack();
   A.PEEK = function (S) {
     var X = __elos.top(this, 7, 9);
-    var Y = this.PEEK(S);
-    this.PEEK(Y);
+    var Y = __elos.at(8, 9, this, "PEEK").PEEK(S);
+    __elos.at(9, 4, this, "PEEK").PEEK(Y);
     return X;
   };
   var MSG = "PEEK is not called";

@@ -28,6 +28,8 @@ type Template = { fields: ReadonlySet<string>; instantiated: boolean };
  */
 type Scope = {
   declared: Set<string>;
+  /** The names that may be read here: assigned somewhere in this scope or one around it (D-55). */
+  readable: ReadonlySet<string>;
   inMethod: boolean;
   inLoop: boolean;
   /** Outside every block and method. */
@@ -48,6 +50,25 @@ function checkName(name: string, span: Span, reserved = RESERVED_VARIABLES): str
   return name;
 }
 
+/** The names a block assigns in its own scope: IF and WHILE share it, a method does not. */
+function assignedNames(body: Statement[]): string[] {
+  return body.flatMap((statement) => {
+    switch (statement.kind) {
+      case "Assign":
+        return [statement.target.name];
+      case "If":
+        return [
+          ...statement.branches.flatMap((branch) => assignedNames(branch.body)),
+          ...assignedNames(statement.otherwise ?? []),
+        ];
+      case "While":
+        return assignedNames(statement.body);
+      default:
+        return [];
+    }
+  });
+}
+
 function requireMethod(scope: Scope, span: Span, keyword: string): void {
   if (!scope.inMethod) fail(span, "a method around it", keyword);
 }
@@ -62,6 +83,7 @@ export function lower(program: Program): IrProgram {
   }
   const top: Scope = {
     declared: new Set(),
+    readable: new Set(assignedNames(program.body)),
     inMethod: false,
     inLoop: false,
     topLevel: true,
@@ -157,7 +179,8 @@ function lowerStatement(statement: Statement, scope: Scope): IrStmt {
         return { name: param.name, type: param.type, span: param.span };
       });
       // A loop around the definition does not reach into the method.
-      const inner: Scope = { ...scope, declared, inMethod: true, inLoop: false, topLevel: false, template };
+      const readable = new Set([...scope.readable, ...declared, ...assignedNames(statement.body)]);
+      const inner: Scope = { ...scope, declared, readable, inMethod: true, inLoop: false, topLevel: false, template };
       const body = lowerBlock(statement.body, inner);
       return { kind: "DefineMethod", target, name, params, returnType: statement.returnType, body, span };
     }
@@ -168,6 +191,8 @@ function lowerStatement(statement: Statement, scope: Scope): IrStmt {
 function variable(ident: Ident, scope: Scope): Extract<IrExpr, { kind: "Var" }> {
   const name = checkName(ident.name, ident.span);
   if (scope.templates.has(name)) fail(ident.span, "an instance", name);
+  // The target of an assignment is always among the readable names, so this only stops reads.
+  if (!scope.readable.has(name)) fail(ident.span, "an assigned name", name);
   return { kind: "Var", name, span: ident.span };
 }
 

@@ -58,7 +58,14 @@ const __elos = (() => {
       }
       return made;
     },
-    at(line, column, target) {
+    at(line, column, target, name) {
+      if (typeof target !== "object") {
+        const found = target === undefined ? "nothing" : typeof target === "string" ? JSON.stringify(target) : target;
+        throw new Error(`${line}:${column} run: expected a stack, found ${found}`);
+      }
+      if (typeof target[name] !== "function") {
+        throw new Error(`${line}:${column} run: expected a method named ${name}, found none`);
+      }
       position = [line, column];
       return target;
     },
@@ -82,11 +89,11 @@ const __elos = (() => {
     __elos.push(this, Y, 8, 4);
   };
   var S = __elos.create(TWICE_STACK);
-  __elos.at(12, 1, S).PUSH(1);
-  __elos.at(13, 1, S).PUSH(2);
-  __elos.at(14, 1, S).PUSH(3);
-  var X = __elos.at(16, 6, S).POP();
+  __elos.at(12, 1, S, "PUSH").PUSH(1);
+  __elos.at(13, 1, S, "PUSH").PUSH(2);
+  __elos.at(14, 1, S, "PUSH").PUSH(3);
+  var X = __elos.at(16, 6, S, "POP").POP();
   __elos.print(X);
-  X = __elos.at(18, 6, S).POP();
+  X = __elos.at(18, 6, S, "POP").POP();
   __elos.print(X);
 })();
