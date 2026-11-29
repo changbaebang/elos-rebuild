@@ -1,5 +1,7 @@
 // Playground entry. Imports only src/compile.ts (AGENTS.md). Layout: DESIGN.md section 12.
-import { compile, run, type CompileResult, type RunResult, type Span, type Stage, type TokenKind } from "../src/compile.ts";
+import {
+  compile, run, type CompileResult, type ObjectCard, type RunResult, type Span, type Stage, type TokenKind,
+} from "../src/compile.ts";
 
 type Tab = "tokens" | "ast" | "ir" | "js";
 type Range = { start: number; end: number };
@@ -20,6 +22,11 @@ let tab: Tab = "tokens";
 let hovered: Range | null = null;
 let trace: RunResult | null = null;
 let position = 0;
+/** The stacks as last drawn, so that the next drawing can show what moved. */
+let drawn = new Map<number, ObjectCard>();
+/** The timer of automatic replay, while it runs. */
+let playing: ReturnType<typeof setInterval> | null = null;
+const REPLAY_INTERVAL = 900;
 
 /** Builds an element. Text always goes in as text, never as HTML. */
 function element<K extends keyof HTMLElementTagNameMap>(
@@ -87,7 +94,7 @@ function syncScroll(): void {
 // Stage pane
 
 const SYMBOLS: ReadonlySet<TokenKind> = new Set([
-  "ASSIGN", "COLON", "ADD_OP", "MUL_OP", "COMPARE", "ARROW", "LPAREN", "RPAREN", "COMMA",
+  "ASSIGN", "COLON", "ADD_OP", "MUL_OP", "COMPARE", "ARROW", "DOT", "LPAREN", "RPAREN", "COMMA",
 ]);
 
 function chipClass(kind: TokenKind): string {
@@ -227,11 +234,54 @@ function paintStage(): void {
 
 // Run pane
 
+/**
+ * One stack, top value first. Values that were not there in the last drawing drop in,
+ * and values that are gone lift off before disappearing.
+ */
+function stackView(card: ObjectCard, current: boolean): HTMLElement {
+  const before = drawn.get(card.id);
+  const old = before?.contents ?? [];
+  let kept = 0;
+  while (kept < old.length && kept < card.contents.length && old[kept] === card.contents[kept]) kept += 1;
+
+  const gone = old.slice(kept).reverse().map((value) => {
+    const ghost = element("li", "item leave", value);
+    ghost.setAttribute("aria-hidden", "true");
+    ghost.addEventListener("animationend", () => ghost.remove());
+    return ghost;
+  });
+  const items = card.contents
+    .map((value, index) => {
+      const top = index === card.contents.length - 1 ? " top" : "";
+      return element("li", `item${top}${index >= kept ? " enter" : ""}`, value);
+    })
+    .reverse();
+  if (items.length === 0) items.push(element("li", "empty", "비어 있음"));
+
+  const fields = card.fields.map(({ name, value }) => {
+    const was = before?.fields.find((field) => field.name === name)?.value;
+    const changed = was !== undefined && was !== value;
+    return element("div", changed ? "field changed" : "field", element("b", "", name), `= ${value}`);
+  });
+
+  const heading = card.names.length > 0 ? card.names.join(", ") : `이름 없음 #${card.id}`;
+  return element(
+    "div",
+    current ? "object current" : "object",
+    element("h3", "", heading, element("small", "", current ? `${card.type} · 지금 SELF` : card.type)),
+    element("ol", "stack", ...gone, ...items),
+    element("div", "fields", ...fields),
+    element("p", "methods", card.methods.length > 0 ? card.methods.join(", ") : "기본 동작만"),
+  );
+}
+
 function renderRun(): void {
   const step = currentStep();
   const count = trace?.steps.length ?? 0;
   byId("position").textContent = step ? `걸음 ${position + 1} / ${count}` : "실행하면 한 걸음씩 볼 수 있습니다.";
   byId<HTMLButtonElement>("run").disabled = !compiled.js;
+  byId<HTMLButtonElement>("play").disabled = !compiled.js;
+  byId("play").textContent = playing === null ? "자동 재생" : "멈춤";
   for (const [id, disabled] of [
     ["first", position <= 0],
     ["back", position <= 0],
@@ -247,30 +297,28 @@ function renderRun(): void {
   // The error belongs to the last step that was reached.
   byId("run-error").textContent = trace?.error && position >= count - 1 ? trace.error : "";
 
+  const self = step?.frames.at(-1)?.self;
+  const nameOf = (id: number) => step?.objects.find((card) => card.id === id)?.names[0];
   const frames = [...(step?.frames ?? [])].reverse();
   byId("variables").replaceChildren(
-    ...frames.map((frame, index) =>
-      element(
+    ...frames.map((frame, index) => {
+      const on = frame.self === undefined ? undefined : nameOf(frame.self);
+      return element(
         "div",
         index === 0 ? "frame current" : "frame",
-        element("h3", "", frame.name),
+        element("h3", "", on ? `${frame.name} (SELF = ${on})` : frame.name),
         ...(frame.variables.length > 0
           ? frame.variables.map(({ name, value }) => element("div", "", `${name} = ${value}`))
           : [element("div", "note", "아직 없음")]),
-      ),
-    ),
+      );
+    }),
   );
-  byId("objects").replaceChildren(
-    ...(step?.objects ?? []).map(({ id, names, contents, methods }) =>
-      element(
-        "div",
-        "object",
-        element("h3", "", names.length > 0 ? names.join(", ") : `이름 없음 #${id}`),
-        element("div", "", `스택: [${contents.join(", ")}]`),
-        element("div", "", `메서드: ${methods.join(", ") || "없음"}`),
-      ),
-    ),
-  );
+
+  const cards = step?.objects ?? [];
+  const views = cards.map((card) => stackView(card, card.id === self));
+  const none = step && views.length === 0 ? [element("p", "note", "아직 만든 스택이 없습니다.")] : [];
+  byId("objects").replaceChildren(...views, ...none);
+  drawn = new Map(cards.map((card) => [card.id, card]));
 }
 
 /** Shows another step, and keeps its source line in view. */
@@ -295,6 +343,7 @@ function start(): void {
   const traced = compile(editor.value, { trace: true });
   if (!traced.js) return;
   trace = run(traced.js);
+  drawn = new Map();
   if (trace.steps.length === 0) {
     byId("run-error").textContent = trace.error ?? "";
     return;
@@ -302,10 +351,32 @@ function start(): void {
   goTo(0);
 }
 
+function pause(): void {
+  if (playing === null) return;
+  clearInterval(playing);
+  playing = null;
+  renderRun();
+}
+
+/** Steps forward on a timer, from the start again when the run is already over. */
+function play(): void {
+  if (!trace) start();
+  else if (position >= trace.steps.length - 1) goTo(0);
+  if (!trace || trace.steps.length === 0) return;
+  playing = setInterval(() => {
+    goTo(position + 1);
+    if (position >= trace!.steps.length - 1) pause();
+  }, REPLAY_INTERVAL);
+  byId("play").textContent = "멈춤";
+}
+
 // Events
 
 /** Compiles the source again. An earlier run no longer matches it, so it is dropped. */
 function refresh(): void {
+  if (playing !== null) clearInterval(playing);
+  playing = null;
+  drawn = new Map();
   compiled = compile(editor.value);
   trace = null;
   position = 0;
@@ -341,17 +412,37 @@ stage.addEventListener("mouseleave", () => {
   paintSource();
 });
 
-byId("run").addEventListener("click", start);
-byId("first").addEventListener("click", () => goTo(0));
-byId("back").addEventListener("click", () => goTo(position - 1));
-byId("forward").addEventListener("click", () => goTo(position + 1));
-byId("last").addEventListener("click", () => goTo(Infinity));
+byId("play").addEventListener("click", () => (playing === null ? play() : pause()));
+// Any other control takes over from automatic replay.
+for (const [id, action] of [
+  ["run", start],
+  ["first", () => goTo(0)],
+  ["back", () => goTo(position - 1)],
+  ["forward", () => goTo(position + 1)],
+  ["last", () => goTo(Infinity)],
+] as const) {
+  byId(id).addEventListener("click", () => {
+    pause();
+    action();
+  });
+}
 
 async function loadExamples(): Promise<void> {
   const response = await fetch("./examples.json");
   if (!response.ok) throw new Error(`examples.json: ${response.status}`);
-  const examples = (await response.json()) as { name: string; source: string }[];
-  exampleList.replaceChildren(...examples.map(({ name }) => element("option", "", name)));
+  const examples = (await response.json()) as { title: string; group: string; source: string }[];
+  const groups = new Map<string, HTMLOptGroupElement>();
+  for (const { title, group } of examples) {
+    let list = groups.get(group);
+    if (!list) {
+      list = element("optgroup");
+      list.label = group;
+      groups.set(group, list);
+    }
+    list.append(element("option", "", title));
+  }
+  // The options keep the order of the list, so an option's index is its example's.
+  exampleList.replaceChildren(...groups.values());
   const show = () => {
     editor.value = examples[exampleList.selectedIndex]?.source ?? "";
     editor.scrollTop = 0;

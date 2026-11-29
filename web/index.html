@@ -67,6 +67,7 @@
       }
       button:not(:disabled) { cursor: pointer; }
       button:disabled { opacity: 0.45; }
+      article h2 + * { margin-top: 0; }
       .columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-top: 12px; }
       section.box, article {
         background: var(--panel);
@@ -136,13 +137,51 @@
       #stage .hit-inner { outline: 2px solid var(--accent); }
       #stage .running { background-color: var(--step); }
 
-      .runner { margin-top: 12px; }
-      .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-      .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 12px; }
-      article pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
-      .frame, .object { border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; margin-bottom: 6px; overflow-wrap: anywhere; }
-      .frame.current { border-color: var(--accent); }
+      .intro { margin: 8px 0 0; max-width: 60em; }
+      .compiler { margin-top: 12px; }
+      .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+      article pre, .runner pre { margin: 0 0 12px; min-height: 1.5em; white-space: pre-wrap; overflow-wrap: anywhere; }
+      .frame, .object { border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; overflow-wrap: anywhere; }
+      .frame { margin-bottom: 6px; }
+      .frame.current, .object.current { border-color: var(--accent); }
       .frame h3, .object h3 { margin: 0; font-size: 13px; }
+
+      /* Stacks stand side by side on a common floor and grow upwards. */
+      #objects { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+      .object { display: flex; flex-direction: column; min-width: 9em; max-width: 100%; text-align: center; }
+      .object.current { box-shadow: 0 0 0 2px var(--accent); }
+      .object small { display: block; font-weight: normal; color: var(--muted); }
+      .stack {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        gap: 3px;
+        min-height: 11em;
+        margin: 6px 12px;
+        padding: 3px 4px;
+        list-style: none;
+        border: solid var(--muted);
+        border-width: 0 2px 2px;
+        border-radius: 0 0 6px 6px;
+      }
+      .item { background: var(--literal); border-radius: 4px; padding: 2px 6px; }
+      .item.top { outline: 1px solid var(--accent); }
+      .empty { color: var(--muted); }
+      .fields { margin: 0 0 4px; }
+      .field { border-radius: 4px; }
+      .field b { margin-right: 4px; }
+      .methods { margin: 0; font-size: 12px; color: var(--muted); }
+
+      .item.enter { animation: enter 0.45s ease-out; }
+      .item.leave { animation: leave 0.6s ease-in forwards; }
+      .field.changed { animation: changed 0.9s ease-out; }
+      @keyframes enter { from { transform: translateY(-3em); opacity: 0; } }
+      @keyframes leave { to { transform: translateY(-3em); opacity: 0; } }
+      @keyframes changed { from { background: var(--hover); } }
+      @media (prefers-reduced-motion: reduce) {
+        .item.enter, .field.changed { animation: none; }
+        .item.leave { display: none; }
+      }
 
       @media (max-width: 800px) {
         .columns { grid-template-columns: minmax(0, 1fr); }
@@ -155,6 +194,11 @@
       <h1>ELOS playground</h1>
       <label>예제 <select id="example"></select></label>
     </header>
+    <p class="intro">
+      <b>ELOS는 자료구조를 이해하려고 만드는 언어입니다.</b>
+      스택의 <code>PUSH</code>와 <code>POP</code>을 직접 다시 정의해 기능을 더해 봅니다. 예를 들어 합을 늘 알고 있는 스택을
+      만들 수 있습니다. 값이 어떻게 들어가고 나가는지는 한 걸음씩 눈으로 확인합니다. 지금은 스택을 다룹니다.
+    </p>
 
     <div class="columns">
       <section class="box">
@@ -165,33 +209,38 @@
         </div>
         <p id="error" role="alert"></p>
       </section>
-      <section class="box">
-        <div class="tabs" role="tablist">
-          <button type="button" role="tab" data-tab="tokens">토큰</button>
-          <button type="button" role="tab" data-tab="ast">AST</button>
-          <button type="button" role="tab" data-tab="ir">IR</button>
-          <button type="button" role="tab" data-tab="js">JS</button>
+      <section class="box runner">
+        <div class="controls">
+          <button type="button" id="run">▶ 실행</button>
+          <button type="button" id="play">자동 재생</button>
+          <button type="button" id="first" title="첫 걸음">⏮</button>
+          <button type="button" id="back">◀ 한 걸음</button>
+          <button type="button" id="forward">한 걸음 ▶</button>
+          <button type="button" id="last" title="마지막 걸음">⏭</button>
+          <span id="position"></span>
         </div>
-        <div id="stage" role="tabpanel"></div>
+        <p id="run-error" role="alert"></p>
+        <h2>지금 줄 (실행 전)</h2>
+        <pre id="now"></pre>
+        <h2>스택 (위가 맨 위 값)</h2>
+        <div id="objects" class="mono"></div>
       </section>
     </div>
 
-    <section class="box runner">
-      <div class="controls">
-        <button type="button" id="run">▶ 실행</button>
-        <button type="button" id="first" title="첫 걸음">⏮</button>
-        <button type="button" id="back">◀ 한 걸음</button>
-        <button type="button" id="forward">한 걸음 ▶</button>
-        <button type="button" id="last" title="마지막 걸음">⏭</button>
-        <span id="position"></span>
+    <div class="columns">
+      <article><h2>변수 (호출별)</h2><div id="variables" class="mono"></div></article>
+      <article><h2>출력</h2><pre id="output"></pre></article>
+    </div>
+
+    <section class="box compiler">
+      <h2>컴파일 과정</h2>
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" data-tab="tokens">토큰</button>
+        <button type="button" role="tab" data-tab="ast">AST</button>
+        <button type="button" role="tab" data-tab="ir">IR</button>
+        <button type="button" role="tab" data-tab="js">JS</button>
       </div>
-      <p id="run-error" role="alert"></p>
-      <div class="cards">
-        <article><h2>지금 줄</h2><pre id="now"></pre></article>
-        <article><h2>변수 (호출별)</h2><div id="variables" class="mono"></div></article>
-        <article><h2>객체</h2><div id="objects" class="mono"></div></article>
-        <article><h2>출력</h2><pre id="output"></pre></article>
-      </div>
+      <div id="stage" role="tabpanel"></div>
     </section>
 
     <script type="module" src="./main.js"></script>
