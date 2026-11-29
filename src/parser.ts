@@ -20,7 +20,7 @@ function join(first: { span: Span }, last: { span: Span }): Span {
   return { ...first.span, end: last.span.end };
 }
 
-/** Recursive descent over the EBNF in DESIGN.md sections 4 and 13. Expects the tokens of `lex`, ending in EOF. */
+/** Recursive descent over the EBNF in DESIGN.md section 4. Expects the tokens of `lex`, ending in EOF. */
 export function parse(tokens: Token[]): Program {
   let pos = 0;
 

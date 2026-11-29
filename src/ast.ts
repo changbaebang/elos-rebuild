@@ -1,7 +1,7 @@
 import type { Span } from "./span.ts";
 
 /**
- * AST shapes follow the EBNF in DESIGN.md sections 4 and 13 (DECISIONS.md D-25).
+ * AST shapes follow the EBNF in DESIGN.md section 4 (DECISIONS.md D-25).
  * A node's span runs from its first token to its last, without the closing newline.
  */
 export type Program = { kind: "Program"; body: Statement[]; span: Span };

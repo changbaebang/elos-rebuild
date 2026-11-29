@@ -52,7 +52,7 @@ function requireMethod(scope: Scope, span: Span, keyword: string): void {
   if (!scope.inMethod) fail(span, "a method around it", keyword);
 }
 
-/** Scope resolution, placement checks and call normalization (DESIGN.md sections 6 and 13). */
+/** Scope resolution, placement checks and call normalization (DESIGN.md sections 5 and 6). */
 export function lower(program: Program): IrProgram {
   const fields = new Map<string, Set<string>>();
   for (const statement of program.body) {
