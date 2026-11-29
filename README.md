@@ -103,6 +103,7 @@ PRINT R
 | [4. 두 배로 넣는 스택](tests/golden/04-twice-stack/input.elos) | 넣기 전에 값 바꾸기 |
 | [5. 후위 표기 계산기](tests/golden/05-postfix/input.elos) | 새 동작 보태기 |
 | [6. 최댓값을 아는 스택](tests/golden/06-max-stack/input.elos) | 보조 스택이 필요한 까닭 |
+| [7. 맨 위 값만 보기](tests/golden/07-peek/input.elos) | 꺼내지 않고 맨 위를 보는 것(`TOP`)과 꺼내는 것(`POP`)의 차이 |
 
 [tests/golden/](tests/golden/)의 폴더마다 입력과 단계별 기대 출력이 있고, `title.txt`가 있는 폴더가 플레이그라운드의 예제 목록이다.
 

@@ -1,0 +1,183 @@
+{
+  "body": [
+    {
+      "kind": "DefineTemplate",
+      "name": "PEEK_STACK",
+      "span": "1:1 0-29"
+    },
+    {
+      "kind": "DefineMethod",
+      "target": "PEEK_STACK",
+      "name": "PEEK",
+      "params": [],
+      "returnType": "NUMBER",
+      "body": [
+        {
+          "kind": "Declare",
+          "name": "X",
+          "value": {
+            "kind": "Top",
+            "span": "6:9 95-98"
+          },
+          "span": "6:4 90-98"
+        },
+        {
+          "kind": "Return",
+          "value": {
+            "kind": "Var",
+            "name": "X",
+            "span": "7:11 109-110"
+          },
+          "span": "7:4 102-110"
+        }
+      ],
+      "span": "3:1 31-114"
+    },
+    {
+      "kind": "Declare",
+      "name": "S",
+      "value": {
+        "kind": "NewInstance",
+        "template": "PEEK_STACK",
+        "span": "10:6 121-133"
+      },
+      "span": "10:1 116-133"
+    },
+    {
+      "kind": "Expr",
+      "value": {
+        "kind": "CallMethod",
+        "target": {
+          "kind": "Var",
+          "name": "S",
+          "span": "11:1 134-135"
+        },
+        "name": "PUSH",
+        "args": [
+          {
+            "kind": "Num",
+            "value": 1,
+            "span": "11:11 144-145"
+          }
+        ],
+        "span": "11:1 134-146"
+      },
+      "span": "11:1 134-146"
+    },
+    {
+      "kind": "Expr",
+      "value": {
+        "kind": "CallMethod",
+        "target": {
+          "kind": "Var",
+          "name": "S",
+          "span": "12:1 147-148"
+        },
+        "name": "PUSH",
+        "args": [
+          {
+            "kind": "Num",
+            "value": 2,
+            "span": "12:11 157-158"
+          }
+        ],
+        "span": "12:1 147-159"
+      },
+      "span": "12:1 147-159"
+    },
+    {
+      "kind": "Declare",
+      "name": "X",
+      "value": {
+        "kind": "CallMethod",
+        "target": {
+          "kind": "Var",
+          "name": "S",
+          "span": "14:6 166-167"
+        },
+        "name": "PEEK",
+        "args": [],
+        "span": "14:6 166-177"
+      },
+      "span": "14:1 161-177"
+    },
+    {
+      "kind": "Print",
+      "value": {
+        "kind": "Var",
+        "name": "X",
+        "span": "15:7 184-185"
+      },
+      "span": "15:1 178-185"
+    },
+    {
+      "kind": "Print",
+      "value": {
+        "kind": "Var",
+        "name": "S",
+        "span": "16:7 192-193"
+      },
+      "span": "16:1 186-193"
+    },
+    {
+      "kind": "Assign",
+      "name": "X",
+      "value": {
+        "kind": "CallMethod",
+        "target": {
+          "kind": "Var",
+          "name": "S",
+          "span": "18:6 200-201"
+        },
+        "name": "POP",
+        "args": [],
+        "span": "18:6 200-210"
+      },
+      "span": "18:1 195-210"
+    },
+    {
+      "kind": "Print",
+      "value": {
+        "kind": "Var",
+        "name": "X",
+        "span": "19:7 217-218"
+      },
+      "span": "19:1 211-218"
+    },
+    {
+      "kind": "Assign",
+      "name": "X",
+      "value": {
+        "kind": "CallMethod",
+        "target": {
+          "kind": "Var",
+          "name": "S",
+          "span": "20:6 224-225"
+        },
+        "name": "PEEK",
+        "args": [],
+        "span": "20:6 224-235"
+      },
+      "span": "20:1 219-235"
+    },
+    {
+      "kind": "Print",
+      "value": {
+        "kind": "Var",
+        "name": "X",
+        "span": "21:7 242-243"
+      },
+      "span": "21:1 236-243"
+    },
+    {
+      "kind": "Print",
+      "value": {
+        "kind": "Var",
+        "name": "S",
+        "span": "22:7 250-251"
+      },
+      "span": "22:1 244-251"
+    }
+  ],
+  "span": "1:1 0-252"
+}

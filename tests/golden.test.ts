@@ -382,7 +382,7 @@ describe("playground build", () => {
     const list = await examples();
     expect(list.map((example) => `${example.group}/${example.name}`)).toEqual([
       ...["basic-1-values", "basic-2-loop", "sum"].map((name) => `기본 문법/${name}`),
-      ...["01-lifo", "02-undo", "03-sum-stack", "04-twice-stack", "05-postfix", "06-max-stack"].map(
+      ...["01-lifo", "02-undo", "03-sum-stack", "04-twice-stack", "05-postfix", "06-max-stack", "07-peek"].map(
         (name) => `스택 배우기/${name}`,
       ),
     ]);

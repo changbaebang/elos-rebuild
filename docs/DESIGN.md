@@ -317,6 +317,7 @@ docs/           DESIGN.md, DECISIONS.md, original/, images/(README의 화면 캡
 | [04-twice-stack](../tests/golden/04-twice-stack/input.elos) | 6, 4 | 넣기 전에 값을 바꾼다 |
 | [05-postfix](../tests/golden/05-postfix/input.elos) | 14 | 새 동작을 보태 `3 4 + 2 *`를 계산한다 |
 | [06-max-stack](../tests/golden/06-max-stack/input.elos) | 9, 3 | 보조 스택으로 최댓값을 기억한다. 꺼내면 이전 최댓값이 돌아와야 한다 |
+| [07-peek](../tests/golden/07-peek/input.elos) | 2, PEEK_STACK(1, 2), 2, 1, PEEK_STACK(1) | `PEEK`을 만들어, 보기만 하는 것과 꺼내는 것을 비교한다 |
 
 ### 13.3 애니메이션
 

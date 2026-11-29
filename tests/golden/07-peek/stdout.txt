@@ -1,0 +1,5 @@
+2
+PEEK_STACK(1, 2)
+2
+1
+PEEK_STACK(1)
