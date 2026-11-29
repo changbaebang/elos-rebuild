@@ -1,5 +1,5 @@
 // Builds the playground into web/dist. scripts/dev.ts serves the same pieces. No dependencies.
-import { mkdirSync, readdirSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
 const root = join(import.meta.dir, "..");
@@ -8,24 +8,23 @@ export const web = join(root, "web");
 
 export type Example = { name: string; title: string; group: string; source: string };
 
-/** Folders that start with a number are the lessons; the others exercise the compiler (D-52). */
+/** Folders that start with a number are the stack lessons; the other listed ones show the basics (D-52). */
 const isLesson = (name: string) => /^\d/.test(name);
 
 /**
- * The golden examples are the playground's examples (DESIGN.md section 12.3):
- * the lessons in order, then the compiler examples with the original first.
+ * The golden examples with a title.txt are the playground's examples (DESIGN.md section 12.3):
+ * the basics first, then the stack lessons, each in the order of their folder names.
  */
 export async function examples(): Promise<Example[]> {
-  const rank = (name: string) => (isLesson(name) ? 0 : name === "sum" ? 1 : 2);
   const names = readdirSync(golden, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory())
+    .filter((entry) => entry.isDirectory() && existsSync(join(golden, entry.name, "title.txt")))
     .map((entry) => entry.name)
-    .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+    .sort((a, b) => Number(isLesson(a)) - Number(isLesson(b)) || a.localeCompare(b));
   return Promise.all(
     names.map(async (name) => ({
       name,
       title: (await Bun.file(join(golden, name, "title.txt")).text()).trim(),
-      group: isLesson(name) ? "스택 배우기" : "컴파일러 예제",
+      group: isLesson(name) ? "스택 배우기" : "기본 문법",
       source: await Bun.file(join(golden, name, "input.elos")).text(),
     })),
   );

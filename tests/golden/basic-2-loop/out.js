@@ -76,21 +76,15 @@ const __elos = (() => {
 })();
 
 (function () {
-  var N = 5;
-  var BOX = __elos.stack(N);
-  BOX.GET = function (UNUSED) {
-    var VALUE = __elos.top(this, 8, 13);
-    return VALUE;
-  };
-  BOX.TIMES = function (K) {
-    var VALUE = this.GET();
-    var RESULT = VALUE * K;
-    return RESULT;
-  };
-  var TWO = 2;
-  var ANSWER = BOX.TIMES(TWO);
-  __elos.print(ANSWER);
-  var OUTER = __elos.stack(BOX);
-  __elos.print(BOX);
-  __elos.print(OUTER);
+  var N = 1;
+  var TOTAL = 0;
+  while (N <= 5) {
+    TOTAL = TOTAL + N;
+    N = N + 1;
+  }
+  if (TOTAL > 10) {
+    __elos.print(TOTAL);
+  } else {
+    __elos.print(N);
+  }
 })();

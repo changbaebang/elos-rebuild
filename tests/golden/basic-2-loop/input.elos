@@ -1,0 +1,13 @@
+N := 1
+TOTAL := 0
+
+WHILE : N <= 5
+   TOTAL := TOTAL + N
+   N := N + 1
+END
+
+IF : TOTAL > 10
+   PRINT TOTAL
+ELSE
+   PRINT N
+END

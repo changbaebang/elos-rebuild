@@ -1,0 +1,6 @@
+A := 3
+B := (A + 2) * 4
+WORD := "ELOS"
+
+PRINT B
+PRINT WORD

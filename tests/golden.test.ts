@@ -42,7 +42,6 @@ describe("golden examples", () => {
     test(`${name} has an input and an expected stdout`, () => {
       expect(existsSync(join(goldenRoot, name, "input.elos"))).toBe(true);
       expect(existsSync(join(goldenRoot, name, "stdout.txt"))).toBe(true);
-      expect(existsSync(join(goldenRoot, name, "title.txt"))).toBe(true);
     });
 
     const readInput = () => readFileSync(join(goldenRoot, name, "input.elos"), "utf8");
@@ -377,16 +376,21 @@ describe("command line", () => {
 });
 
 describe("playground build", () => {
-  test("lists the lessons first, then the compiler examples starting with the original", async () => {
+  test("lists the basics and then the stack lessons, leaving out the folders without a title", async () => {
     const list = await examples();
-    const lessons = ["01-lifo", "02-undo", "03-sum-stack", "04-twice-stack", "05-postfix", "06-max-stack"];
     expect(list.map((example) => `${example.group}/${example.name}`)).toEqual([
-      ...lessons.map((name) => `스택 배우기/${name}`),
-      ...["sum", "control", "expr", "self", "stack"].map((name) => `컴파일러 예제/${name}`),
+      ...["basic-1-values", "basic-2-loop", "sum"].map((name) => `기본 문법/${name}`),
+      ...["01-lifo", "02-undo", "03-sum-stack", "04-twice-stack", "05-postfix", "06-max-stack"].map(
+        (name) => `스택 배우기/${name}`,
+      ),
     ]);
-    expect(list.length).toBe(cases.length);
-    expect(list[0]!.title).toBe("1. 나중에 넣은 것이 먼저 나온다");
-    expect(list[0]!.source).toBe(readFileSync(join(goldenRoot, "01-lifo", "input.elos"), "utf8"));
+    expect(cases.filter((name) => !list.some((example) => example.name === name)).sort()).toEqual([
+      "control",
+      "expr",
+      "self",
+    ]);
+    expect(list[0]!.title).toBe("기본 1. 값과 계산");
+    expect(list[0]!.source).toBe(readFileSync(join(goldenRoot, "basic-1-values", "input.elos"), "utf8"));
   });
 
   test("writes a page that loads its files by relative path", async () => {

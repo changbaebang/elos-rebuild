@@ -1,0 +1,73 @@
+{
+  "body": [
+    {
+      "kind": "Declare",
+      "name": "A",
+      "value": {
+        "kind": "Num",
+        "value": 3,
+        "span": "1:6 5-6"
+      },
+      "span": "1:1 0-6"
+    },
+    {
+      "kind": "Declare",
+      "name": "B",
+      "value": {
+        "kind": "Binary",
+        "op": "*",
+        "left": {
+          "kind": "Binary",
+          "op": "+",
+          "left": {
+            "kind": "Var",
+            "name": "A",
+            "span": "2:7 13-14"
+          },
+          "right": {
+            "kind": "Num",
+            "value": 2,
+            "span": "2:11 17-18"
+          },
+          "span": "2:7 13-18"
+        },
+        "right": {
+          "kind": "Num",
+          "value": 4,
+          "span": "2:16 22-23"
+        },
+        "span": "2:6 12-23"
+      },
+      "span": "2:1 7-23"
+    },
+    {
+      "kind": "Declare",
+      "name": "WORD",
+      "value": {
+        "kind": "Str",
+        "value": "ELOS",
+        "span": "3:9 32-38"
+      },
+      "span": "3:1 24-38"
+    },
+    {
+      "kind": "Print",
+      "value": {
+        "kind": "Var",
+        "name": "B",
+        "span": "5:7 46-47"
+      },
+      "span": "5:1 40-47"
+    },
+    {
+      "kind": "Print",
+      "value": {
+        "kind": "Var",
+        "name": "WORD",
+        "span": "6:7 54-58"
+      },
+      "span": "6:1 48-58"
+    }
+  ],
+  "span": "1:1 0-59"
+}
