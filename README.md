@@ -2,6 +2,10 @@
 
 **ELOS는 자료구조를 이해하려고 만드는 언어다.** 스택의 `PUSH`와 `POP`을 직접 다시 정의해 기능을 보태고, 값이 어떻게 들어가고 나가는지 한 걸음씩 눈으로 본다. 지금은 스택을 다룬다.
 
+[![ELOS 플레이그라운드. 왼쪽에는 합을 아는 스택의 소스, 오른쪽에는 값이 쌓인 두 스택 A와 B가 보인다](docs/images/playground.png)](https://changbaebang.github.io/elos-rebuild/)
+
+다시 정의한 `PUSH` 안이다. 스택 `B`에 `10`을 넣었고, 합(`TOTAL`)을 고치는 줄을 실행하기 직전이라 아직 `0`이다. 그림을 누르면 [플레이그라운드](https://changbaebang.github.io/elos-rebuild/)가 열린다.
+
 대학 컴파일러 수업에서 팀으로 설계한 교육용 객체지향 언어를, 그때 대신 고른 언어인 JavaScript로 컴파일되게 다시 만들었다.
 
 ELOS source → tokens → AST → IR → JavaScript, with every stage visible in the browser.

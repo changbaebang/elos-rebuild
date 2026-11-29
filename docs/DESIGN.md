@@ -207,7 +207,7 @@ tests/
   golden.test.ts  폴더를 돌며 단계별 출력과 동작을 비교
   errors.test.ts  잘못된 입력과 기대 오류 메시지
 .github/workflows/pages.yml  테스트하고 배포
-docs/           DESIGN.md, DECISIONS.md, original/
+docs/           DESIGN.md, DECISIONS.md, original/, images/(README의 화면 캡처)
 ```
 
 의존 방향: `lexer → parser → lower → codegen`. 앞 단계는 뒤 단계를 import하지 않는다. `web/`은 `src/compile.ts`만 import한다.
