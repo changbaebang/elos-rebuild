@@ -17,7 +17,7 @@ ELOS source → tokens → AST → IR → JavaScript, with every stage visible i
   - `실행`이나 `자동 재생`으로 한 걸음씩 넘기며, 스택에 값이 들어오고 나가는 것과 지금 줄, 호출별 변수, 출력을 본다.
   - 토큰, AST, IR, JavaScript의 어느 조각이 원래 소스의 어느 글자에서 왔는지 마우스로 확인한다.
 - 설계: [docs/DESIGN.md](docs/DESIGN.md)
-- 사람이 내린 결정과 따르지 않은 AI 제안: [docs/DECISIONS.md](docs/DECISIONS.md)
+- 사람이 내린 결정, 따르지 않은 AI 제안, 틀렸던 것과 막은 장치: [docs/DECISIONS.md](docs/DECISIONS.md)
 - 원래 문법표: [docs/original/grammar-table.csv](docs/original/grammar-table.csv)
 
 ## 실행
@@ -90,6 +90,9 @@ PRINT R
 
 | 예제 | 배우는 것 |
 | ---- | --------- |
+| [기본 1. 값과 계산](tests/golden/basic-1-values/input.elos) | 대입, 계산 순서, 문자열, 출력 |
+| [기본 2. 조건과 반복](tests/golden/basic-2-loop/input.elos) | `WHILE`, `IF`, `ELSE` |
+| [기본 3. 메서드](tests/golden/sum/input.elos) | 원래 발표 자료의 예제. 메서드 붙이고 부르기 |
 | [1. 나중에 넣은 것이 먼저 나온다](tests/golden/01-lifo/input.elos) | 후입선출 |
 | [2. 되돌리기와 다시 하기](tests/golden/02-undo/input.elos) | 스택이 쓰이는 곳 |
 | [3. 합을 아는 스택](tests/golden/03-sum-stack/input.elos) | 동작 다시 정의하기, 인스턴스마다 따로인 값 |
@@ -97,7 +100,7 @@ PRINT R
 | [5. 후위 표기 계산기](tests/golden/05-postfix/input.elos) | 새 동작 보태기 |
 | [6. 최댓값을 아는 스택](tests/golden/06-max-stack/input.elos) | 보조 스택이 필요한 까닭 |
 
-원래 발표 자료의 예제([sum](tests/golden/sum/input.elos), 출력 `10`)도 그대로 동작한다. [tests/golden/](tests/golden/)의 폴더가 곧 플레이그라운드의 예제 목록이고, 폴더마다 입력과 단계별 기대 출력이 있다.
+[tests/golden/](tests/golden/)의 폴더마다 입력과 단계별 기대 출력이 있고, `title.txt`가 있는 폴더가 플레이그라운드의 예제 목록이다.
 
 ## 언어 요약
 
